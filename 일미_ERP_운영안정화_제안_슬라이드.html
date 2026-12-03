@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>일미 ERP 운영 안정화 제안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --teal:#7FC4BE; --teal-m:#A9D8D3; --teal-l:#E2F1EF; --teal-ll:#F2F8F7;
+  --teal-d:#3F9A91; --teal-dd:#23756D;
+  --navy:#1A2B47; --navy-2:#3F4E66; --navy-3:#6B788C;
+  --card:#F3F6F8; --line:#D3E1E0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#DCE4E6;
+  font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;color:var(--navy)}
+p,h1,h2,h3,ul{margin:0;padding:0}
+ul{list-style:none}
+b,strong{font-weight:700}
+
+/* ---------- stage ---------- */
+#stage{position:absolute;left:calc(50% + 24px);top:calc(50% - 26px);width:1920px;height:1080px;transform-origin:center;
+  overflow:hidden;background:#fff;box-shadow:0 30px 80px rgba(26,43,71,.18)}
+
+.slide{position:absolute;inset:0;background:#fff;visibility:hidden;opacity:0}
+.slide.active{visibility:visible;opacity:1}
+.notes{display:none}
+
+/* reveal */
+.slide [data-r],.slide .split{opacity:0}
+.slide.play [data-r],.slide.play .split{animation:rv .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes rv{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+.w{display:inline-block}
+
+/* hover: lift + soft shadow */
+.tilt{transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,background .3s;position:relative}
+.tilt:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(63,154,145,.16)}
+/* 목록 항목: 오른쪽으로 밀리며 아이콘 강조 */
+.vlist li,.lim,.zi,.pc{transition:transform .3s,background .3s}
+.vlist li:hover,.lim:hover,.zi:hover{transform:translateX(7px)}
+.vlist li svg,.lim .sq,.zi .zb,.ic-h em{transition:background .3s,color .3s,transform .3s}
+.vlist li:hover svg{transform:scale(1.12)}
+.lim:hover .sq{background:var(--navy-2)} .lim:hover .sq svg{color:#fff}
+.zi:hover .zb{background:var(--teal-d)} .zi:hover .zb svg{color:#fff}
+.zone.fut2 .zi:hover .zb{background:var(--navy-2)}
+.pc:hover{transform:translateY(-5px)} .pc .num{transition:color .3s} .pc:hover .num{color:var(--teal-dd)}
+
+/* ---------- common layout ---------- */
+.band{position:absolute;left:0;right:0;top:0;height:216px;background:var(--teal-ll);padding:38px 96px 0;overflow:hidden}
+.label{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:600;color:var(--teal-d);letter-spacing:-.01em}
+.label svg{width:30px;height:20px;flex:none}
+.label .tag{background:var(--teal-d);color:#fff;border-radius:999px;padding:2px 14px;font-size:20px;font-weight:700}
+.band h2{margin-top:12px;font-size:48px;line-height:1.26;font-weight:500;letter-spacing:-.025em;position:relative;z-index:2}
+.band h2 b{font-weight:800}
+.ghost{position:absolute;right:56px;top:-46px;font-size:300px;font-weight:900;color:#fff;letter-spacing:-.04em;line-height:1;z-index:1;pointer-events:none}
+.body{position:absolute;left:96px;right:96px;top:244px;bottom:74px;display:flex;flex-direction:column;gap:22px}
+.core{font-size:33px;font-weight:600;color:var(--navy-2);letter-spacing:-.02em;line-height:1.4}
+.core b{color:var(--teal-dd)}
+.pg{position:absolute;left:56px;bottom:26px;font-size:21px;color:var(--navy-3);letter-spacing:.02em;display:flex;gap:10px;align-items:center;z-index:5}
+.pg b{color:var(--navy);font-weight:700}
+.pg i{width:4px;height:4px;border-radius:50%;background:var(--navy-3)}
+.note{font-size:24px;line-height:1.45;color:var(--navy-2);background:var(--card);border-radius:14px;padding:16px 24px;display:flex;gap:14px;align-items:flex-start}
+.note svg{width:30px;height:30px;flex:none;color:var(--teal-d);margin-top:2px}
+.note b{color:var(--navy)}
+.ico{width:48px;height:48px;color:var(--teal-d);flex:none}
+
+/* side layout */
+.side{position:absolute;left:0;top:0;bottom:0;width:560px;background:var(--teal-l);padding:96px 60px 0}
+.side h2{margin-top:22px;font-size:54px;line-height:1.3;font-weight:500;letter-spacing:-.03em}
+.side h2 b{font-weight:800}
+.side .core{margin-top:40px;font-size:31px}
+.main{position:absolute;left:560px;right:0;top:0;bottom:0;padding:84px 80px 74px}
+
+/* ---------- 01 cover ---------- */
+.cover{background:var(--teal);color:#fff}
+.vlines{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);pointer-events:none}
+.vlines i{border-right:1.5px solid rgba(255,255,255,.38)}
+.cv-top{position:absolute;left:0;top:40px;display:grid;grid-template-columns:repeat(5,320px)}
+.cv-top span{padding:0 30px;font-size:22px;line-height:1.45;font-weight:500}
+.cv-erp{position:absolute;right:0;top:0;bottom:-40px;width:320px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.cv-erp span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:330px;font-weight:800;line-height:.78;letter-spacing:-.03em;color:rgba(255,255,255,.92)}
+.cv-arrow{position:absolute;right:104px;top:96px;width:110px;color:rgba(255,255,255,.8)}
+.cv-main{position:absolute;left:96px;top:170px;width:1420px}
+.cv-main h1{font-size:104px;line-height:1.14;font-weight:800;letter-spacing:-.04em}
+.cv-core{margin-top:30px;font-size:38px;font-weight:600;color:var(--navy);letter-spacing:-.02em}
+.cv-pills{margin-top:28px;display:flex;gap:16px}
+.cv-pills span{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.9);border:0;color:var(--teal-dd);
+  border-radius:999px;padding:10px 26px 10px 16px;font-size:28px;font-weight:600}
+.cv-pills svg{width:34px;height:34px}
+.cv-flow{margin-top:64px;display:flex;align-items:stretch}
+.step{background:#fff;color:var(--navy);border-radius:18px;padding:20px 26px;width:300px;display:flex;flex-direction:column;gap:6px;
+  box-shadow:0 14px 30px rgba(26,43,71,.10)}
+.step em{font-style:normal;font-size:20px;font-weight:700;color:var(--teal-d);letter-spacing:.06em}
+.step span{font-size:32px;font-weight:700;letter-spacing:-.02em}
+.chev{width:72px;display:flex;align-items:center;justify-content:center;color:#fff}
+.chev svg{width:40px;height:40px;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(-4px);opacity:.6}50%{transform:translateX(5px);opacity:1}}
+.cv-note{position:absolute;left:96px;bottom:84px;width:1420px;background:rgba(255,255,255,.72);color:var(--navy);border-radius:14px;
+  padding:16px 26px;font-size:24px;line-height:1.5;border-left:8px solid var(--teal-dd)}
+.cover .pg{color:rgba(255,255,255,.9)} .cover .pg b{color:#fff} .cover .pg i{background:#fff}
+
+/* ---------- 02 requests ---------- */
+.req{display:grid;grid-template-columns:1fr 1fr;gap:40px;min-height:720px}
+.rcard{background:var(--card);border-radius:22px;padding:34px 36px;display:flex;flex-direction:column}
+.rhead{display:flex;align-items:center;gap:18px;padding-bottom:22px;border-bottom:2px dashed var(--line)}
+.rhead .badge{width:76px;height:76px;border-radius:20px;background:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(63,154,145,.14)}
+.rhead .badge svg{width:46px;height:46px;color:var(--teal-d)}
+.rhead h3{font-size:36px;font-weight:800;letter-spacing:-.02em}
+.rhead h3 small{display:block;font-size:20px;color:var(--teal-d);font-weight:700;letter-spacing:.04em;margin-bottom:2px}
+.rstep{margin-top:26px}
+.rstep em{font-style:normal;display:inline-block;font-size:21px;font-weight:700;color:#fff;background:var(--teal-d);border-radius:8px;padding:3px 12px;margin-bottom:10px}
+.rstep.req1 em{background:var(--navy-3)}
+.rstep.res em{background:var(--teal-dd)}
+.rstep p{font-size:31px;line-height:1.45;font-weight:500;letter-spacing:-.02em}
+.rstep.res p{font-weight:700;color:var(--teal-dd)}
+.down{display:flex;justify-content:center;margin-top:12px;color:var(--teal)}
+.down svg{width:30px;height:30px}
+.rcard .caveat{margin-top:20px;font-size:23px;line-height:1.45;color:var(--navy-2);background:#fff;border-radius:12px;padding:12px 18px}
+.verify{margin-top:26px;font-size:27px;font-weight:600;color:var(--navy-2);display:flex;gap:14px;align-items:center}
+.verify svg{width:34px;height:34px;color:var(--teal-d)}
+
+/* ---------- 03 assets ---------- */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:56px;flex:1}
+.panel{border-radius:22px;overflow:hidden;display:flex;flex-direction:column;background:var(--card)}
+.phead{padding:20px 32px;font-size:32px;font-weight:800;color:#fff;display:flex;align-items:center;gap:14px;letter-spacing:-.02em}
+.phead svg{width:38px;height:38px}
+.phead.t{background:var(--teal-d)}
+.phead.n{background:var(--navy-2)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:30px 28px;flex:1}
+.tile{background:#fff;border-radius:18px;padding:30px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.tile .ring{width:96px;height:96px;border-radius:50%;background:var(--teal-l);display:grid;place-items:center}
+.tile .ring svg{width:52px;height:52px;color:var(--teal-dd)}
+.tile h4{font-size:29px;line-height:1.35;font-weight:800;letter-spacing:-.02em;margin:0}
+.tile p{font-size:23px;color:var(--navy-3);font-weight:500;line-height:1.4}
+.limits{padding:22px 30px;display:flex;flex-direction:column;gap:14px;flex:1}
+.lim{background:#fff;border-radius:16px;padding:18px 22px;display:flex;gap:20px;align-items:center;flex:1}
+.lim .sq{width:78px;height:78px;border-radius:16px;background:#E7EBF1;display:grid;place-items:center;flex:none;position:relative}
+.lim .sq svg{width:46px;height:46px;color:var(--navy-2)}
+.lim .sq i{position:absolute;right:-6px;top:-6px;width:26px;height:26px;border-radius:50%;background:#E3A44B;color:#fff;font-style:normal;font-weight:800;font-size:18px;display:grid;place-items:center}
+.lim h4{font-size:29px;font-weight:800;letter-spacing:-.02em;margin:0 0 4px;line-height:1.3}
+.lim p{font-size:23px;color:var(--navy-3);line-height:1.4}
+.bottomline{background:var(--teal-l);border-radius:18px;padding:22px 32px;display:flex;flex-direction:column;gap:6px}
+.bottomline strong{font-size:31px;font-weight:800;letter-spacing:-.02em;color:var(--navy)}
+.bottomline span{font-size:24px;color:var(--navy-2)}
+
+/* ---------- 04 generic ERP ---------- */
+.vs{display:grid;grid-template-columns:1fr 92px 1.12fr;align-items:stretch;flex:1}
+.vsmid{display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:var(--teal-m)}
+.vcol{border-radius:22px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}
+.vcol .phead{font-size:29px}
+.vcol .phead.l{background:var(--teal-m);color:var(--navy)}
+.vcol .phead.l svg{color:var(--teal-dd)}
+.vlist{padding:14px 30px 20px;display:flex;flex-direction:column;flex:1;justify-content:space-evenly}
+.vlist li{display:flex;gap:16px;align-items:flex-start;font-size:30px;line-height:1.4;font-weight:600;padding:14px 0;border-bottom:1.5px dashed var(--line);letter-spacing:-.02em}
+.vlist li:last-child{border-bottom:0}
+.vlist li svg{width:34px;height:34px;flex:none;margin-top:2px}
+.vlist.minus svg{color:var(--teal-d)}
+.vlist.plus svg{color:var(--navy-2)}
+.carry{display:grid;grid-template-columns:300px 60px 1fr 60px 300px;align-items:center;background:var(--teal-ll);border:1.5px solid var(--line);border-radius:20px;padding:20px 28px;gap:0}
+.cbox{border-radius:14px;padding:14px 18px;text-align:center;font-size:24px;font-weight:700;line-height:1.35}
+.cbox small{display:block;font-size:20px;font-weight:500;color:var(--navy-3);margin-top:2px}
+.cbox.old{border:2px dashed #B9C5CF;color:var(--navy-3);background:#fff}
+.cbox.new{background:var(--navy);color:#fff}
+.cbox.new small{color:#C9D5E4}
+.ccore{display:flex;flex-direction:column;gap:10px;align-items:center}
+.ccore .chips{display:flex;gap:10px}
+.ccore .chips span{background:var(--teal-d);color:#fff;border-radius:999px;padding:8px 20px;font-size:25px;font-weight:700}
+.ccore p{font-size:26px;font-weight:700;color:var(--navy);text-align:center;letter-spacing:-.02em}
+.flowdash{height:4px;margin:0 8px;position:relative;background:repeating-linear-gradient(90deg,var(--teal-d) 0 10px,transparent 10px 18px);background-size:18px 4px;animation:dash .9s linear infinite}
+.flowdash::after{content:"";position:absolute;right:-6px;top:-7px;border:9px solid transparent;border-left:12px solid var(--teal-d);border-right:0}
+.flowdash.faint{background:repeating-linear-gradient(90deg,#B9C5CF 0 6px,transparent 6px 14px);animation:none}
+.flowdash.faint::after{border-left-color:#B9C5CF}
+@keyframes dash{to{background-position:18px 0}}
+.foot{font-size:23px;color:var(--navy-3)}
+
+/* ---------- 05 table ---------- */
+.cmp{display:grid;grid-template-columns:250px 1fr 1fr 1.14fr;flex:1;font-size:29px;line-height:1.36;letter-spacing:-.025em}
+.cmp > div{padding:13px 20px;border-bottom:1.5px solid var(--line);display:flex;align-items:center}
+.cmp .h{font-size:28px;font-weight:800;justify-content:center;text-align:center;background:var(--card);border-bottom:0;border-radius:14px 14px 0 0;margin:0 4px;padding:16px 10px}
+.cmp .h.blank{background:none}
+.cmp .rl{font-weight:800;color:var(--teal-dd);font-size:27px}
+.cmp .hi{background:var(--teal-l);font-weight:700;color:var(--navy);border-left:3px solid var(--teal-d);border-right:3px solid var(--teal-d);border-bottom-color:#C4E1DD}
+.cmp .h.hi{background:var(--teal-d);color:#fff;border:0;position:relative;margin:0}
+.cmp .h.hi .pick{position:absolute;top:-18px;right:18px;background:var(--navy);color:#fff;font-size:18px;border-radius:999px;padding:3px 14px;letter-spacing:.04em}
+.cmp .last.hi{border-bottom:3px solid var(--teal-d);border-radius:0 0 14px 14px}
+.cmp .c{color:var(--navy-2)}
+.cmp > div{transition:background .25s,color .25s}
+.cmp .rowhl{background:#EDF1F6}
+.cmp .rowhl.rl{color:var(--navy)}
+.cmp .rowhl.hi{background:#CBE7E3}
+.why{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+.why .keys{display:flex;gap:12px;align-items:center}
+.why .keys span{background:var(--navy);color:#fff;border-radius:999px;padding:12px 24px;font-size:27px;font-weight:700;white-space:nowrap}
+.why .keys i{color:var(--teal);font-style:normal;font-size:26px}
+.why p{font-size:23px;line-height:1.45;color:var(--navy-2)}
+
+/* ---------- 06 infra cards ---------- */
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:18px;flex:1}
+.ic{background:var(--card);border-radius:20px;padding:18px 26px;display:flex;flex-direction:column;gap:10px;border-top:6px solid var(--teal)}
+.ic-h{display:flex;align-items:center;gap:14px}
+.ic-h .ib{width:60px;height:60px;border-radius:16px;background:#fff;display:grid;place-items:center;flex:none}
+.ic-h .ib svg{width:38px;height:38px;color:var(--teal-dd)}
+.ic-h h4{font-size:32px;font-weight:800;margin:0;letter-spacing:-.02em}
+.ic-h em{font-style:normal;margin-left:auto;font-size:19px;font-weight:800;color:var(--teal-d);width:42px;height:42px;border-radius:50%;border:2px solid var(--teal-m);display:grid;place-items:center}
+.ic:hover .ic-h em{background:var(--teal-d);border-color:var(--teal-d);color:#fff}
+.ic .row{display:flex;gap:12px;align-items:flex-start;font-size:27px;line-height:1.4;letter-spacing:-.02em}
+.ic .row u{text-decoration:none;flex:none;font-size:19px;font-weight:700;border-radius:6px;padding:3px 9px;margin-top:3px}
+.ic .row.do u{background:#E3E8EF;color:var(--navy-2)}
+.ic .row.ok u{background:var(--teal-d);color:#fff}
+.ic .row.ok{color:var(--teal-dd);font-weight:700;padding-top:12px;border-top:1.5px dashed #C9D8D7;margin-top:auto}
+.checks{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.checks > b{font-size:26px;color:var(--navy);margin-right:6px}
+.checks span{display:flex;gap:8px;align-items:center;background:var(--teal-l);color:var(--teal-dd);border-radius:999px;padding:8px 20px 8px 12px;font-size:26px;font-weight:800}
+.checks span svg{width:26px;height:26px}
+
+/* ---------- 07/08 flow ---------- */
+.lane{display:flex;align-items:center;gap:0;position:relative;z-index:5}
+.lane .lt{flex:none;width:130px;font-size:22px;font-weight:800;color:var(--navy-3);letter-spacing:.02em}
+.lane.now .node{background:#fff;border:2px dashed #C3CDD6;color:var(--navy-3);box-shadow:none;padding:10px 20px;font-size:23px;font-weight:600;flex-direction:row;gap:10px}
+.lane.now .node svg{width:28px;height:28px;color:#9AA7B6}
+.lane.now{opacity:.95}
+.node{flex:1;background:#fff;border:2px solid var(--line);border-radius:20px;padding:20px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;
+  box-shadow:0 10px 26px rgba(26,43,71,.06);transition:transform .3s,border-color .3s,box-shadow .3s;position:relative}
+.node:hover{transform:translateY(-6px);border-color:var(--teal);box-shadow:0 18px 36px rgba(63,154,145,.18)}
+.node .nb{width:76px;height:76px;border-radius:50%;background:var(--teal-l);display:grid;place-items:center}
+.node .nb svg{width:44px;height:44px;color:var(--teal-dd)}
+.node b{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.node .flag{position:absolute;top:-17px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--navy);color:#fff;border-radius:999px;font-size:18px;font-weight:700;padding:3px 14px}
+.node.key{border-color:var(--teal-d);background:var(--teal-ll)}
+.node .pop{position:absolute;left:50%;top:calc(100% + 16px);width:390px;transform:translate(-50%,8px);opacity:0;pointer-events:none;z-index:20;
+  background:var(--navy);color:#fff;border-radius:14px;padding:14px 18px;font-size:22px;line-height:1.45;font-weight:500;text-align:left;
+  box-shadow:0 18px 40px rgba(26,43,71,.25);transition:opacity .3s,transform .3s}
+.node .pop::before{content:"";position:absolute;left:50%;top:-9px;margin-left:-9px;border:9px solid transparent;border-top:0;border-bottom-color:var(--navy)}
+.node .pop small{display:block;font-size:17px;font-weight:800;color:var(--teal-m);letter-spacing:.04em;margin-bottom:4px}
+.node:hover .pop{opacity:1;transform:translate(-50%,0)}
+.node:has(.pop)::after{content:"+";position:absolute;right:12px;top:10px;width:26px;height:26px;border-radius:50%;border:2px solid var(--teal-m);color:var(--teal-d);
+  font-size:20px;font-weight:700;line-height:21px;text-align:center;transition:background .3s,color .3s}
+.node:has(.pop):hover::after{background:var(--teal-d);color:#fff;border-color:var(--teal-d)}
+.link{flex:0 0 56px;height:4px;margin:0 6px;position:relative;background:repeating-linear-gradient(90deg,var(--teal-d) 0 10px,transparent 10px 18px);background-size:18px 4px;animation:dash .9s linear infinite}
+.link::after{content:"";position:absolute;right:-6px;top:-7px;border:9px solid transparent;border-left:12px solid var(--teal-d);border-right:0}
+.lane.now .link{background:repeating-linear-gradient(90deg,#C3CDD6 0 6px,transparent 6px 12px);animation:none;flex-basis:40px}
+.lane.now .link::after{border-left-color:#C3CDD6}
+.effl{font-size:22px;font-weight:800;color:var(--teal-d);letter-spacing:.04em;margin-bottom:-8px}
+.effs{display:grid;gap:18px}
+.eff{background:var(--card);border-radius:18px;padding:18px 22px;display:flex;gap:14px;align-items:flex-start}
+.eff svg{width:34px;height:34px;color:var(--teal-d);flex:none;margin-top:2px}
+.eff h4{margin:0 0 4px;font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1.32}
+.eff p{font-size:23px;color:var(--navy-2);line-height:1.42}
+.closing{font-size:31px;font-weight:800;color:var(--teal-dd);letter-spacing:-.02em;display:flex;align-items:center;gap:14px}
+.closing::before{content:"";width:8px;height:34px;background:var(--teal-d);border-radius:4px}
+.consult{border:2px solid var(--teal-m);background:#fff}
+.strip{background:var(--teal-ll);border-radius:14px;padding:12px 20px;font-size:23px;color:var(--navy-2);display:flex;gap:12px;align-items:center;margin-top:-6px}
+.strip svg{width:28px;height:28px;color:var(--teal-d);flex:none}
+.strip b{color:var(--navy)}
+
+/* ---------- 09 costs ---------- */
+.costs{display:grid;grid-template-columns:1fr 1.45fr 1fr;gap:24px;flex:1}
+.cost{border-radius:22px;background:var(--card);padding:26px 28px;display:flex;flex-direction:column;gap:14px;position:relative}
+.cost .no{font-size:22px;font-weight:800;color:var(--teal-d);letter-spacing:.06em}
+.cost h3{font-size:34px;font-weight:800;letter-spacing:-.025em;display:flex;align-items:center;gap:14px}
+.cost h3 svg{width:44px;height:44px;color:var(--teal-dd)}
+.cost > p{font-size:28px;line-height:1.45;color:var(--navy-2);letter-spacing:-.02em}
+.cost .how{margin-top:auto;background:#fff;border-radius:12px;padding:14px 18px;font-size:25px;line-height:1.4;font-weight:700;color:var(--teal-dd)}
+.cost.mid{background:var(--teal-l)}
+.incl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.incl span{background:#fff;border-radius:12px;padding:14px 16px;font-size:25px;font-weight:700;display:flex;align-items:center;gap:10px;letter-spacing:-.02em}
+.incl span svg{width:26px;height:26px;color:var(--teal-d);flex:none}
+.cost.mid .sub{font-size:21px;font-weight:800;color:var(--teal-dd);letter-spacing:.04em}
+.time{display:grid;grid-template-columns:420px 1fr;gap:0;position:relative;padding-top:58px}
+.seg{padding:16px 22px;font-size:23px;line-height:1.35;font-weight:600}
+.seg b{display:block;font-size:20px;letter-spacing:.04em;margin-bottom:2px}
+.seg.a{background:var(--navy);color:#fff;border-radius:14px 0 0 14px}
+.seg.a b{color:var(--teal-m)}
+.seg.b{background:repeating-linear-gradient(-45deg,var(--teal-l) 0 18px,#D3EAE7 18px 36px);background-size:51px 51px;animation:slide 2.4s linear infinite;border-radius:0 14px 14px 0;color:var(--navy);position:relative}
+.seg.b b{color:var(--teal-dd)}
+@keyframes slide{to{background-position:51px 0}}
+.seg,.fut{transition:opacity .3s,transform .3s,box-shadow .3s}
+.time.focus > *:not(.on){opacity:.28}
+.time .on{box-shadow:0 0 0 4px var(--teal)}
+.fut.on{transform:translateY(-4px)}
+.fut{position:absolute;top:0;display:flex;gap:8px;align-items:center;border:2px dashed var(--teal-d);background:#fff;border-radius:10px;padding:6px 14px;font-size:20px;font-weight:700;color:var(--teal-dd)}
+.fut i{font-style:normal;background:var(--navy);color:#fff;border-radius:6px;padding:1px 8px;font-size:17px}
+.fut::after{content:"";position:absolute;left:50%;bottom:-14px;height:12px;border-left:2px dashed var(--teal-d)}
+
+/* ---------- 10 connect ---------- */
+.net{position:relative;height:350px}
+.net svg{width:100%;height:100%;overflow:visible}
+.net .nodebox{fill:#fff;stroke:var(--line);stroke-width:2}
+.net .nodetxt{font-size:27px;font-weight:800;fill:var(--navy);text-anchor:middle;letter-spacing:-.5px}
+.net .arc{fill:none;stroke:var(--teal);stroke-width:4;stroke-dasharray:10 9;animation:dash2 1.2s linear infinite;transition:stroke .3s,stroke-width .3s,opacity .3s}
+.net .arc.on{stroke:var(--navy);stroke-width:6}
+.net.dim .arc:not(.on){opacity:.25}
+.net .badge circle{fill:var(--teal-d)} .net .badge text{fill:#fff;font-size:22px;font-weight:800;text-anchor:middle}
+.net .bus{fill:var(--teal-l)}
+.net .bustxt{font-size:23px;font-weight:700;fill:var(--teal-dd);text-anchor:middle}
+.net .tick{stroke:var(--teal-m);stroke-width:3}
+.net .seq{fill:none;stroke:#C3CDD6;stroke-width:3}
+@keyframes dash2{to{stroke-dashoffset:-38}}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.cc{background:var(--card);border-radius:18px;padding:20px 24px;cursor:default;transition:background .3s,transform .3s}
+.cc:hover{background:var(--teal-l);transform:translateY(-4px)}
+.cc h4{margin:0 0 8px;font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1.35;display:flex;gap:10px}
+.cc h4 em{font-style:normal;flex:none;width:36px;height:36px;border-radius:50%;background:var(--teal-d);color:#fff;font-size:20px;display:grid;place-items:center;margin-top:1px}
+.cc p{font-size:24px;line-height:1.45;color:var(--navy-2)}
+
+/* ---------- 11 extend ---------- */
+.ext{display:grid;grid-template-columns:1fr 330px 1fr;gap:26px;flex:1;align-items:stretch}
+.zone{border-radius:22px;background:var(--card);display:flex;flex-direction:column;overflow:hidden}
+.zone .phead{font-size:29px}
+.zone .phead .cand{margin-left:auto;font-size:19px;background:#fff;color:var(--navy-2);border-radius:999px;padding:4px 14px;font-weight:800}
+.zitems{padding:18px 24px;display:flex;flex-direction:column;gap:14px;flex:1}
+.zi{background:#fff;border-radius:16px;padding:16px 20px;display:flex;gap:16px;align-items:center;flex:1}
+.zi .zb{width:64px;height:64px;border-radius:16px;background:var(--teal-l);display:grid;place-items:center;flex:none}
+.zi .zb svg{width:38px;height:38px;color:var(--teal-dd)}
+.zone.fut2 .zi .zb{background:#E7EBF1} .zone.fut2 .zi .zb svg{color:var(--navy-2)}
+.zi h4{margin:0 0 4px;font-size:29px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.zi p{font-size:24px;color:var(--navy-3);line-height:1.4}
+.hub{position:relative;display:flex;align-items:center;justify-content:center}
+.hub svg{width:330px;height:420px;overflow:visible}
+.orbit{transform-origin:165px 210px;animation:spin 28s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- 12 closing ---------- */
+.side.dark{background:var(--teal);color:#fff}
+.side.dark .label{color:#fff}
+.side.dark h2{font-size:60px}
+.side.dark .bigarrow{position:absolute;left:60px;bottom:120px;width:200px;color:rgba(255,255,255,.55)}
+.side.dark ~ .pg, .side.dark .pg{color:rgba(255,255,255,.9)}
+.prin{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:30px}
+.pc{padding:6px 30px 10px;border-left:2px solid var(--line)}
+.pc:first-child{border-left:0;padding-left:0}
+.pc .num{font-size:110px;font-weight:300;color:var(--teal);line-height:1;letter-spacing:-.04em}
+.pc h4{margin:14px 0 10px;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.35;color:var(--teal-dd)}
+.pc p{font-size:24px;line-height:1.45;color:var(--navy-2)}
+.ask{margin-top:36px;background:var(--navy);color:#fff;border-radius:20px;padding:26px 32px;display:flex;gap:22px;align-items:center}
+.ask svg{width:56px;height:56px;color:var(--teal);flex:none}
+.ask p{font-size:30px;line-height:1.45;font-weight:700;letter-spacing:-.02em}
+.final{margin-top:30px;font-size:32px;line-height:1.45;font-weight:800;color:var(--teal-dd);letter-spacing:-.02em}
+
+/* ---------- chrome outside stage ---------- */
+.rail{position:fixed;left:0;top:50%;transform:translateY(-50%);width:64px;display:flex;flex-direction:column;gap:9px;z-index:100}
+.rail button{all:unset;cursor:pointer;position:relative;padding:3px 0 3px 26px;font-size:12px;font-weight:600;color:#8B9592;letter-spacing:.04em;transition:color .3s}
+.rail button::before{content:"";position:absolute;left:0;top:50%;width:0;height:2px;background:var(--teal-d);transition:width .3s}
+.rail button:hover{color:var(--navy)} .rail button:hover::before{width:12px}
+.rail button[aria-current=true]{color:var(--teal-dd);font-weight:800}
+.rail button[aria-current=true]::before{width:19px}
+.rail button:focus-visible{outline:2px solid var(--teal-d);outline-offset:3px}
+.bar{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:14px;padding:0 20px 0 26px;z-index:100;background:rgba(255,255,255,.86);
+  backdrop-filter:blur(10px);border-top:1px solid #D4DEDD;font-size:14px;color:var(--navy-2)}
+.bar .cur{font-weight:800;color:var(--teal-dd)} .bar .cur span{color:#9AA4A2;font-weight:500}
+.bar .ttl{font-weight:700;color:var(--navy)}
+.bar .hint{margin-left:auto;font-size:12.5px;color:var(--navy-3)}
+.bar button{all:unset;cursor:pointer;width:36px;height:36px;border-radius:50%;border:1px solid #D4DEDD;display:grid;place-items:center;background:#fff;
+  transition:background .2s,transform .2s;font-size:13px;font-weight:800;color:var(--navy)}
+.bar button:hover{background:var(--teal-ll);transform:translateY(-2px)}
+.bar button:focus-visible{outline:3px solid var(--teal-d);outline-offset:2px}
+.prog{position:fixed;left:0;bottom:56px;height:3px;background:linear-gradient(90deg,var(--teal),var(--teal-d),var(--navy));z-index:101;transition:width .45s}
+#overview{border:0;border-radius:18px;padding:28px;width:min(920px,92vw);box-shadow:0 30px 80px rgba(26,43,71,.3)}
+#overview::backdrop{background:rgba(26,43,71,.4);backdrop-filter:blur(5px)}
+#overview h5{margin:0 0 16px;font-size:15px;color:var(--teal-dd);letter-spacing:.06em}
+.ovgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ovgrid button{all:unset;cursor:pointer;border:1px solid #D4DEDD;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.4;color:var(--navy);transition:border-color .2s,background .2s}
+.ovgrid button b{display:block;color:var(--teal-d);font-size:12px;margin-bottom:2px}
+.ovgrid button:hover,.ovgrid button[aria-current=true]{border-color:var(--teal);background:var(--teal-ll)}
+.ovgrid button:focus-visible{outline:3px solid var(--teal-d)}
+#notesPanel{position:fixed;left:0;right:0;bottom:56px;max-height:40vh;overflow:auto;background:rgba(26,43,71,.96);color:#E9F2F1;z-index:120;
+  padding:20px 28px 24px;font-size:17px;line-height:1.7;transform:translateY(calc(100% + 60px));transition:transform .35s}
+#notesPanel.open{transform:none}
+#notesPanel h5{margin:0 0 8px;font-size:14px;color:var(--teal);letter-spacing:.06em}
+#notesPanel p{margin:0 0 8px}
+
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{overflow:visible;height:auto;background:#fff}
+  #stage{position:static;transform:none!important;box-shadow:none;height:auto;overflow:visible}
+  .slide{position:relative;visibility:visible;opacity:1;width:1920px;height:1080px;page-break-after:always;break-after:page}
+  .slide [data-r],.slide .split{opacity:1!important;animation:none!important}
+  .rail,.bar,.prog,#notesPanel,#overview{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .slide.play [data-r],.slide.play .split{animation-duration:.01s}
+  .link,.flowdash,.seg.b,.orbit,.net .arc,.chev svg{animation:none}
+}
+</style>
+</head>
+<body>
+
+<!-- icon sprite (직접 제작한 라인 아이콘) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="i-arrow" viewBox="0 0 30 20"><path d="M2 10h24M18 3l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-order" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="38" height="32" rx="4"/><path d="M5 15h38"/><circle cx="10" cy="11" r=".6"/><circle cx="14" cy="11" r=".6"/><path d="M12 23h14M12 30h10"/><path d="M31 21h6l-1 9h-4z"/></g></symbol>
+  <symbol id="i-expiry" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="30" height="28" rx="3"/><path d="M5 17h30M13 5v7M27 5v7"/><circle cx="34" cy="33" r="9" fill="#fff"/><path d="M34 28v5l3 2"/></g></symbol>
+  <symbol id="i-process" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="14" height="12" rx="3"/><rect x="30" y="8" width="14" height="12" rx="3"/><rect x="17" y="30" width="14" height="12" rx="3"/><path d="M18 14h12M37 20v5a3 3 0 0 1-3 3h-3M11 20v5a3 3 0 0 0 3 3h3"/></g></symbol>
+  <symbol id="i-region" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 43s-13-12-13-22a13 13 0 0 1 26 0c0 10-13 22-13 22z"/><circle cx="24" cy="21" r="5"/></g></symbol>
+  <symbol id="i-db" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="11" rx="15" ry="5.5"/><path d="M9 11v26c0 3 6.7 5.5 15 5.5s15-2.5 15-5.5V11M9 20c0 3 6.7 5.5 15 5.5S39 23 39 20M9 28.5c0 3 6.7 5.5 15 5.5s15-2.5 15-5.5"/></g></symbol>
+  <symbol id="i-pc" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="38" height="26" rx="3"/><path d="M17 41h14M24 33v8"/><path d="M14 16h10M14 22h16"/></g></symbol>
+  <symbol id="i-dev" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="38" height="26" rx="3"/><path d="M17 41h14M24 33v8M19 15l-5 5 5 5M29 15l5 5-5 5"/></g></symbol>
+  <symbol id="i-cloud" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 37h21a8.5 8.5 0 0 0 1-16.9A12 12 0 0 0 13.4 22 7.5 7.5 0 0 0 14 37z"/><path d="M20 29h9M20 24h6"/></g></symbol>
+  <symbol id="i-backup" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M40 24a16 16 0 1 1-4.7-11.3"/><path d="M37 6v7h-7"/><ellipse cx="24" cy="20" rx="7" ry="2.6"/><path d="M17 20v9c0 1.4 3 2.6 7 2.6s7-1.2 7-2.6v-9"/></g></symbol>
+  <symbol id="i-pulse" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="38" height="28" rx="3"/><path d="M9 24h7l3-8 5 15 4-11 2 4h9M18 42h12"/></g></symbol>
+  <symbol id="i-link" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 28l8-8"/><path d="M17 23l-4.5 4.5a6 6 0 0 0 8.5 8.5L25 32M31 25l4.5-4.5a6 6 0 0 0-8.5-8.5L23 16"/></g></symbol>
+  <symbol id="i-verify" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5l15 5.5v10.5c0 9.5-6.4 17-15 20-8.6-3-15-10.5-15-20V10.5z"/><path d="M17 23.5l5 5 9-10"/></g></symbol>
+  <symbol id="i-person" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="15" r="7"/><path d="M5 40c0-8 6-13 14-13 3 0 5.6.7 7.7 2"/><circle cx="35" cy="33" r="9"/><path d="M31 33l3 3 5-6"/></g></symbol>
+  <symbol id="i-doc" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5h18l9 9v29H11z"/><path d="M29 5v9h9M17 22h15M17 29h15M17 36h9"/></g></symbol>
+  <symbol id="i-truck" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h26v22H3zM29 18h9l7 8v7H29z"/><circle cx="12" cy="35" r="4.5" fill="#fff"/><circle cx="36" cy="35" r="4.5" fill="#fff"/></g></symbol>
+  <symbol id="i-box" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5l17 8.5v21L24 43 7 34.5v-21z"/><path d="M7 13.5l17 8.5 17-8.5M24 22v21M15.5 9.3l17 8.5"/></g></symbol>
+  <symbol id="i-mail" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="38" height="28" rx="3"/><path d="M6 12l18 14 18-14"/></g></symbol>
+  <symbol id="i-warehouse" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 41V18L24 7l19 11v23"/><path d="M14 41V26h20v15M14 31h20M14 36h20"/></g></symbol>
+  <symbol id="i-exchange" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16h31M32 9l7 7-7 7M40 32H9M16 25l-7 7 7 7"/></g></symbol>
+  <symbol id="i-forecast" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6v35h35"/><path d="M12 33l7-9 6 4 8-12"/><path d="M33 16l8-6" stroke-dasharray="2 4"/><circle cx="33" cy="16" r="2.5" fill="currentColor"/></g></symbol>
+  <symbol id="i-route" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="37" r="4.5"/><path d="M37 19s-6-6.5-6-11a6 6 0 0 1 12 0c0 4.5-6 11-6 11z"/><path d="M16 37h12a6 6 0 0 0 0-12h-8a6 6 0 0 1 0-12h5" stroke-dasharray="3 4"/></g></symbol>
+  <symbol id="i-temp" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 29V10a5 5 0 0 1 10 0v19a9 9 0 1 1-10 0z"/><path d="M24 17v18"/><circle cx="24" cy="36" r="3" fill="currentColor"/><path d="M33 12h5M33 18h5M33 24h3"/></g></symbol>
+  <symbol id="i-coin" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><path d="M15 17l4 15 5-12 5 12 4-15M13 24h22"/></g></symbol>
+  <symbol id="i-wrench" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M31 6a10 10 0 0 0-9.3 13.6L6 35.3 12.7 42l15.7-15.7A10 10 0 0 0 42 17l-6.5 6.5-6.8-2.2-2.2-6.8L33 8z"/></g></symbol>
+  <symbol id="i-ledger" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="6" width="34" height="36" rx="3"/><path d="M7 15h34M7 24h34M7 33h34M19 6v36"/></g></symbol>
+  <symbol id="i-factory" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 41V22l10 6v-6l10 6v-6l10 6V8h7v33z"/><path d="M12 35h4M21 35h4M30 35h4"/></g></symbol>
+  <symbol id="i-return" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 11l-8 8 8 8"/><path d="M9 19h20a11 11 0 0 1 0 22h-8"/></g></symbol>
+  <symbol id="i-calc" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="5" width="28" height="38" rx="4"/><rect x="15" y="10" width="18" height="8" rx="1.5"/><path d="M17 25h.1M24 25h.1M31 25h.1M17 31h.1M24 31h.1M31 31h.1M17 37h.1M24 37h.1M31 37h.1" stroke-width="3.4"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="19"/><path d="M15 24.5l6 6 12-13"/></g></symbol>
+  <symbol id="i-plus" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><circle cx="24" cy="24" r="19"/><path d="M24 15v18M15 24h18"/></g></symbol>
+  <symbol id="i-minus" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><circle cx="24" cy="24" r="19"/><path d="M15 24h18"/></g></symbol>
+  <symbol id="i-info" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="24" r="19"/><path d="M24 22v12M24 15v.1"/></g></symbol>
+  <symbol id="i-down" viewBox="0 0 48 48"><path d="M12 18l12 12 12-12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 48 48"><path d="M16 8l16 16-16 16" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="21" cy="21" r="13"/><path d="M31 31l11 11M15 21h12"/></g></symbol>
+  <symbol id="i-review" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5h18l9 9v13M38 40v3H11V5"/><path d="M29 5v9h9M17 21h13M17 28h8"/><circle cx="33" cy="34" r="6"/><path d="M37.5 38.5L42 43"/></g></symbol>
+ </defs>
+</svg>
+
+<div class="prog" id="prog"></div>
+<div id="stage">
+
+<!-- ======================= 01 ======================= -->
+<section class="slide cover">
+  <div class="vlines"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="cv-top" data-r>
+    <span>Ilmi ERP<br>Proposal</span>
+    <span>일미농수산<br>(주)일미</span>
+    <span>ERP 운영 안정화</span>
+    <span>단계적 업무 개선</span>
+    <span>검토용 제안</span>
+  </div>
+  <svg class="cv-arrow px" style="--depth:-14" viewBox="0 0 30 20" height="70"><use href="#i-arrow"/></svg>
+  <div class="cv-erp px" style="--depth:22"><span>ERP</span></div>
+
+  <div class="cv-main">
+    <h1 class="split">일미 ERP 운영 안정화<br>및 단계적 업무 개선</h1>
+    <p class="cv-core" data-r>현재 업무와 데이터를 유지하며, 필요한 개선부터 순차적으로 추진합니다.</p>
+    <div class="cv-pills" data-r>
+      <span><svg><use href="#i-db"/></svg>기존 업무·자료 활용</span>
+      <span><svg><use href="#i-cloud"/></svg>운영 기반 정비</span>
+      <span><svg><use href="#i-process"/></svg>필요한 업무부터 단계적 개선</span>
+    </div>
+    <div class="cv-flow" data-r>
+      <div class="step tilt"><em>STEP 01</em><span>운영 기반 정비</span></div>
+      <div class="chev"><svg><use href="#i-chev"/></svg></div>
+      <div class="step tilt"><em>STEP 02</em><span>우선 업무 개선</span></div>
+      <div class="chev"><svg><use href="#i-chev"/></svg></div>
+      <div class="step tilt"><em>STEP 03</em><span>사용 결과 확인</span></div>
+      <div class="chev"><svg><use href="#i-chev"/></svg></div>
+      <div class="step tilt"><em>STEP 04</em><span>다음 투자 결정</span></div>
+    </div>
+  </div>
+  <div class="cv-note" data-r><b>ERP 인프라 개선 범위와 비용은 별도 견적서로 안내합니다.</b><br>개별 기능 개발비와 월 사용료는 별도이며, 월 사용료에는 계약 범위의 운영·유지관리·기술지원이 포함됩니다.</div>
+  <div class="pg"><b>01</b></div>
+  <aside class="notes">
+    <p>이번 제안은 전체 기능을 한꺼번에 재개발하는 계약을 전제로 하지 않습니다. 일미가 오랫동안 사용해 온 bbox6 기반 맞춤형 ERP의 업무와 자료를 유지하면서, 먼저 운영 기반을 정비하고 현장에서 필요한 업무부터 순차적으로 개선하는 방향입니다.</p>
+    <p>진행 방식은 운영 기반 정비, 우선 업무 개선, 사용 결과 확인, 다음 투자 결정의 순서입니다. 업무별 투자는 필요성과 효과를 검토한 뒤 결정합니다.</p>
+    <p>ERP 인프라 개선의 작업 범위와 완료 기준, 비용은 첨부한 별도 견적서로 안내드립니다. 개별 기능 개발비와 월 사용료는 별도이며, 월 사용료에는 계약 범위의 운영·유지관리·기술지원이 포함됩니다.</p>
+  </aside>
+</section>
+
+<!-- ======================= 02 ======================= -->
+<section class="slide">
+  <div class="side">
+    <div class="label" data-r><svg><use href="#i-arrow"/></svg>제안의 출발점</div>
+    <h2 class="split">현장에서는 이미<br><b>업무 개선을</b><br><b>요청하고</b> 있습니다</h2>
+    <p class="core" data-r>거래처 주문 접수와 유통기한 확인이 실제 개선 요청의 출발점입니다.</p>
+  </div>
+  <div class="main">
+    <div class="req">
+      <div class="rcard tilt" data-r>
+        <div class="rhead"><div class="badge"><svg><use href="#i-order"/></svg></div><h3><small>REQUEST 01</small>거래처 온라인 주문</h3></div>
+        <div class="rstep req1"><em>실제 요청</em><p>이메일·팩스 대신 거래처가 직접 주문하는 방식</p></div>
+        <div class="down"><svg><use href="#i-down"/></svg></div>
+        <div class="rstep"><em>개선 방향</em><p>온라인으로 주문을 접수하고, 담당자가 확정한 주문을 ERP 전표로 연결</p></div>
+        <div class="down"><svg><use href="#i-down"/></svg></div>
+        <div class="rstep res"><em>기대 효과</em><p>주문 확인·정리·재입력 부담 감소</p></div>
+      </div>
+      <div class="rcard tilt" data-r>
+        <div class="rhead"><div class="badge"><svg><use href="#i-expiry"/></svg></div><h3><small>REQUEST 02</small>유통기한 연계 조회</h3></div>
+        <div class="rstep req1"><em>실제 요청</em><p>생산전표의 유통기한을 매출전표·수불장에서 확인</p></div>
+        <div class="down"><svg><use href="#i-down"/></svg></div>
+        <div class="rstep"><em>개선 방향</em><p>생산분별 재고·유통기한과 실제 출고 내역을 연결</p></div>
+        <div class="down"><svg><use href="#i-down"/></svg></div>
+        <div class="rstep res"><em>기대 효과</em><p>적정 기한 출고 지원 · 폐기·반품 손실 감소 · 거래처별 출고 추적</p></div>
+        <p class="caveat">※ 생산분별 잔량·임박 재고 조회와 출고 시 기한 확인까지 적용하는 것을 전제로 한 효과입니다.</p>
+      </div>
+    </div>
+    <p class="verify" data-r><svg><use href="#i-search"/></svg>개선 효과는 처리시간·정정 건수·확인 업무의 변화를 통해 검증합니다.</p>
+  </div>
+  <div class="pg"><b>02</b></div>
+  <aside class="notes">
+    <p>이번 제안은 추상적인 기술 투자가 아니라 일미 현장에서 실제로 요청하신 기능에서 출발합니다.</p>
+    <p>첫째, 이메일·팩스로 받던 주문을 거래처가 직접 입력하는 온라인 주문입니다. 거래처가 입력한 내용을 다시 옮겨 적는 작업을 줄이되, 단가·납품일·수량 확인과 예외 주문 처리는 실제 업무 기준에 맞춰 설계해야 합니다.</p>
+    <p>둘째, 생산전표의 유통기한을 매출전표·수불장에서 확인하는 기능입니다. 날짜를 보여주는 것만으로는 부족하고, 생산분별 재고와 실제 출고 내역이 연결되어야 합니다. 적정 기한 출고와 폐기·반품 손실 감소는 임박 재고 조회와 출고 시 기한 확인까지 적용하는 것을 전제로 합니다.</p>
+    <p>실제 주문 입력 절차, 처리 건수와 소요시간은 담당자와 함께 확인해 개선 전 기준으로 정리하고, 적용 전후를 비교해 효과를 확인하겠습니다.</p>
+  </aside>
+</section>
+
+<!-- ======================= 03 ======================= -->
+<section class="slide">
+  <div class="band">
+    <div class="ghost px" style="--depth:-16">03</div>
+    <div class="label" data-r><svg><use href="#i-arrow"/></svg>현재 ERP 진단</div>
+    <h2 class="split">일미의 운영 자산은 축적돼 있지만,<br><b>다음 성장을 위한 기반에는 제약</b>이 있습니다</h2>
+  </div>
+  <div class="body">
+    <p class="core" data-r>현재 ERP에는 <b>일미의 사업을 뒷받침해 온 운영 자산</b>이 담겨 있습니다.</p>
+    <div class="two">
+      <div class="panel" data-r>
+        <div class="phead t"><svg><use href="#i-db"/></svg>이어갈 운영 자산</div>
+        <div class="tiles">
+          <div class="tile tilt"><div class="ring"><svg><use href="#i-process"/></svg></div><h4>일미에 맞춰진<br>업무 절차</h4><p>생산·출고·배차·정산</p></div>
+          <div class="tile tilt"><div class="ring"><svg><use href="#i-region"/></svg></div><h4>지역별 거래처 관리·장려금 정산</h4><p>일미 고유의 관리 기준</p></div>
+          <div class="tile tilt"><div class="ring"><svg><use href="#i-ledger"/></svg></div><h4>거래·생산·재고 데이터</h4><p>축적된 업무 이력</p></div>
+        </div>
+      </div>
+      <div class="panel" data-r>
+        <div class="phead n"><svg><use href="#i-wrench"/></svg>개선이 필요한 기술 기반</div>
+        <div class="limits">
+          <div class="lim"><div class="sq"><svg><use href="#i-pc"/></svg></div><div><h4>PC 설치형 프로그램</h4><p>모바일·외부 업무와 온라인 주문 연계에 제약</p></div></div>
+          <div class="lim"><div class="sq"><svg><use href="#i-dev"/></svg><i>1</i></div><div><h4>Delphi 5 개발 PC 한 대에 대한 의존</h4><p>이 환경을 복구하지 못하면 수정·긴급 대응이 어려워질 수 있음</p></div></div>
+          <div class="lim"><div class="sq"><svg><use href="#i-db"/></svg></div><div><h4>MySQL 4.0의 유지보수·호환성 대응 제약</h4><p>공식 지원이 종료된 데이터베이스 버전</p></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="bottomline" data-r>
+      <strong>일미에 맞춰진 업무와 데이터는 활용하고, 필요한 업무 개선을 추진할 수 있도록 기술 기반을 정비합니다.</strong>
+      <span>기존 소스와 개발 환경을 활용할 수 있을 때, 현재 업무를 확인하며 단계적 전환을 준비할 수 있습니다.</span>
+    </div>
+  </div>
+  <div class="pg"><b>03</b></div>
+  <aside class="notes">
+    <p>현재 ERP에는 생산·출고·배차·정산 등 일미에 맞춰진 업무 절차와 지역별 거래처 관리·장려금 정산 같은 고유 기준, 축적된 데이터가 담겨 있습니다. 이는 앞으로의 개선에서도 이어갈 자산입니다.</p>
+    <p>다만 기술 기반에는 제약이 있습니다. PC에 설치하는 프로그램이라 모바일·웹 접속 기능이 제공되지 않아, 현장·외부 업무와 거래처 온라인 주문 연결에 제약이 있습니다. 유지보수는 Delphi 5 기반 개발 PC 한 대에 의존하고 있어, 이 환경을 복구하지 못하면 수정·긴급 대응이 어려워질 수 있습니다. 운영 중인 ERP가 곧바로 멈춘다는 의미는 아닙니다. 또한 기존 임대 서버의 실제 구성과 백업·대체 운영 수단을 확인해 복구 체계 정비 범위를 정해야 합니다.</p>
+    <p>근거: Delphi 5는 제조사의 Delphi 6 이하 지원 종료 범주에 해당하며(Embarcadero 공식 지원표, docwiki.embarcadero.com/Support/en/Supported_Versions), MySQL 4.0의 연장 지원은 2008년 12월 31일 종료되었습니다(MySQL 공식 지원 종료 공지, www.mysql.com/support/eol-notice.html).</p>
+    <p>현재 프로그램이 정상 작동하더라도 향후 유지보수와 확장까지 보장되지는 않습니다. 기존 소스와 개발 환경을 활용할 수 있을 때 전환을 준비하면, 환경을 잃은 뒤 시작할 때의 분석·복구 부담을 줄일 수 있습니다.</p>
+  </aside>
+</section>
+
+<!-- ======================= 04 ======================= -->
+<section class="slide">
+  <div class="band">
+    <div class="ghost px" style="--depth:-16">04</div>
+    <div class="label" data-r><svg><use href="#i-arrow"/></svg>범용 ERP 전환 검토</div>
+    <h2 class="split">범용 ERP 전환에도<br><b>필수 업무를 보완하는 비용</b>이 필요합니다</h2>
+  </div>
+  <div class="body">
+    <p class="core" data-r>초기비용 일부를 줄일 수 있어도, <b>전체 전환 비용이 더 낮다고 보기는 어렵습니다.</b></p>
+    <div class="vs">
+      <div class="vcol" data-r>
+        <div class="phead l"><svg><use href="#i-minus"/></svg>① 표준 기능을 활용해 줄일 수 있는 비용</div>
+        <ul class="vlist minus">
+          <li><svg><use href="#i-minus"/></svg>표준 매입·매출·입출고·채권 기능 활용</li>
+          <li><svg><use href="#i-minus"/></svg>전용 서버·DB 등 인프라 개선 범위 일부 축소</li>
+          <li><svg><use href="#i-minus"/></svg>과거 전표 이전 생략 시 변환 작업 일부 감소</li>
+        </ul>
+      </div>
+      <div class="vsmid px" style="--depth:8">VS</div>
+      <div class="vcol" data-r>
+        <div class="phead n"><svg><use href="#i-plus"/></svg>② 일미 업무 유지를 위해 추가되는 개발·전환 부담</div>
+        <ul class="vlist plus">
+          <li><svg><use href="#i-plus"/></svg>생산·배차 등 미제공 기능 추가 개발</li>
+          <li><svg><use href="#i-plus"/></svg>지역별 거래처 집계·장려금 정산 관련 개발·조정</li>
+          <li><svg><use href="#i-plus"/></svg>기초자료 전환·기존 자료 보존·교육·병행 운영</li>
+          <li><svg><use href="#i-plus"/></svg>운영·유지관리를 포함한 월 사용료</li>
+        </ul>
+      </div>
+    </div>
+    <div class="carry" data-r>
+      <div class="cbox old">과거 전표<small>이전 생략 가능</small></div>
+      <div class="flowdash faint"></div>
+      <div class="ccore">
+        <div class="chips"><span>현재 재고</span><span>잔액</span><span>미완료 주문</span></div>
+        <p>과거 자료를 이전하지 않더라도, 현재 재고·잔액·미완료 주문은 이어져야 합니다.</p>
+      </div>
+      <div class="flowdash"></div>
+      <div class="cbox new">새 시스템<small>계속되는 업무에 반영</small></div>
+    </div>
+    <p class="foot" data-r>사용하지 않는 기존 기능은 제외하고, 필수 업무를 기준으로 비교합니다.</p>
+  </div>
+  <div class="pg"><b>04</b></div>
+  <aside class="notes">
+    <p>범용 ERP인 bbox10은 기본 매입·매출·입출고·채권 기능을 제공합니다. 표준 기능을 활용하면 개별 개발 범위를 줄일 수 있고, 제공 운영 환경을 쓰면 일미 전용 서버·DB 등 인프라 개선비 일부를 줄일 여지가 있습니다. 과거 전표 이전을 생략하면 변환·검증 작업도 일부 줄어듭니다.</p>
+    <p>다만 현재 프로그램과 비교하면 생산관리, 배차·배송관리(배차계획, EDI 배송분류표, 레스코 배송요청·입고예정 자료), 지역 단위 거래처 분류와 판매 집계, 장려금·채권관리, 제조원가·물류코드 등 기준정보에 추가 개발이나 처리 방식 변경이 필요합니다.</p>
+    <p>과거 데이터를 옮기지 않더라도 현재 재고·잔액·미완료 주문은 반영해야 하고, 자료 보존·교육·병행 운영에도 비용과 직원 시간이 듭니다. 범용 ERP가 무조건 더 비싸다는 뜻은 아닙니다. 동일한 필수 업무 범위에서 추가 개발비와 운영비를 함께 산정해야 실제 우열을 판단할 수 있습니다.</p>
+  </aside>
+</section>
+
+<!-- ======================= 05 ======================= -->
+<section class="slide">
+  <div class="band">
+    <div class="ghost px" style="--depth:-16">05</div>
+    <div class="label" data-r><svg><use href="#i-arrow"/></svg>전환 방안 비교</div>
+    <h2 class="split">현재 업무를 유지하며,<br><b>필요한 부분부터 단계적으로 교체</b>합니다.</h2>
+  </div>
+  <div class="body">
+    <p class="core" data-r>전환 방안은 도입 비용과 함께, <b>직원의 업무 부담과 운영에 미치는 영향</b>까지 고려해야 합니다.</p>
+    <div class="cmp" data-r>
+      <div class="h blank"></div><div class="h">현행 유지·최소 정비</div><div class="h">bbox10 전환</div><div class="h hi"><span class="pick">제안</span>인프라 개선 후 단계적 교체</div>
+
+      <div class="rl">현재 업무 유지</div>
+      <div class="c">기존 기능 그대로 사용</div>
+      <div class="c">제공 기능으로 대체하고, 생산·배차 등 미제공 기능 추가 개발</div>
+      <div class="hi">기존 기능을 사용하며 필요한 부분부터 개발·교체</div>
+
+      <div class="rl">직접 지출 비용</div>
+      <div class="c">최소 정비비 + 월 사용료</div>
+      <div class="c">도입·설정 + 추가 개발 + 전환·정착 + 월 사용료</div>
+      <div class="hi">인프라 개선 + 업무별 개발·전환 + 월 사용료</div>
+
+      <div class="rl">직원의 시간·업무 부담</div>
+      <div class="c">현재 수작업과 자료 대조 부담 지속</div>
+      <div class="c">업무 재정리·기초자료 준비·교육·검증에 직원 참여</div>
+      <div class="hi">교체하는 업무 중심으로 교육·검증 부담 분산</div>
+
+      <div class="rl">오류·지연 시 부담</div>
+      <div class="c">노후 환경의 복구·수정 지연 가능성</div>
+      <div class="c">필수 기능 누락·자료 반영 오류 시 보완·재작업</div>
+      <div class="hi">기존·신규 기능 연계 오류에 대비한 단계별 검증 필요</div>
+
+      <div class="rl">변경·투자 범위</div>
+      <div class="c">당장의 변경은 적지만 개선 제약 지속</div>
+      <div class="c">전환 시점까지 필수 업무의 대체 수단 확보 필요</div>
+      <div class="hi last">업무별 적용 결과를 확인하며 다음 범위와 투자 시점 결정</div>
+    </div>
+    <div class="why" data-r>
+      <div class="keys"><span>기존 업무 활용</span><i>·</i><span>변경 부담 분산</span><i>·</i><span>투자 시점 조절</span></div>
+      <p>단계적 교체에도 연계·병행 운영 부담은 발생합니다. 업무별 완료 기준과 전환 절차를 정해 관리하고, 상세 비용은 별도 견적서로 안내합니다.</p>
+    </div>
+  </div>
+  <div class="pg"><b>05</b></div>
+  <aside class="notes">
+    <p>세 가지 방안을 금액뿐 아니라 직원의 시간, 오류·지연 시 부담, 변경과 투자 범위까지 함께 비교했습니다.</p>
+    <p>현행 유지는 당장의 변경이 적다는 장점이 있지만, 수작업과 개선 제약이 이어집니다. bbox10 전환은 표준 기능을 활용할 수 있지만, 미제공 기능 개발과 업무 재정리·교육·검증에 직원 참여가 필요합니다.</p>
+    <p>단계적 교체도 부담이 없는 방식은 아닙니다. 기존 기능과 신규 기능의 연계 오류에 대비해 단계별 검증이 필요하고, 병행 운영 부담도 있습니다. 그럼에도 일미에 맞춰진 업무를 활용하고, 개발·교육·검증의 부담을 업무 단위로 나눌 수 있다는 점에서 단계적 교체를 제안합니다. 가장 저렴한 방안이라는 주장이 아니라, 전체 전환 부담을 관리할 수 있는 방안이라는 점이 핵심입니다.</p>
+  </aside>
+</section>
+
+<!-- ======================= 06 ======================= -->
+<section class="slide">
+  <div class="band">
+    <div class="ghost px" style="--depth:-16">06</div>
+    <div class="label" data-r><svg><use href="#i-arrow"/></svg>이번 ERP 인프라 개선 범위</div>
+    <h2 class="split">ERP 인프라 개선으로<br><b>운영 안정성과 업무 확장의 기반</b>을 확보합니다.</h2>
+  </div>
+  <div class="body">
+    <p class="core" data-r>이번 인프라 개선으로 <b>완료할 작업과 확인 기준</b>을 제안합니다.</p>
+    <div class="grid6">
+      <div class="ic tilt" data-r><div class="ic-h"><div class="ib"><svg><use href="#i-cloud"/></svg></div><h4>서버 운영 환경 전환</h4><em>01</em></div>
+        <p class="row do"><u>작업</u>AWS 운영 환경 구성 · 기존 ERP 연결</p>
+        <p class="row ok"><u>확인</u>접속·권한과 주요 업무 정상 처리</p></div>
+      <div class="ic tilt" data-r><div class="ic-h"><div class="ib"><svg><use href="#i-db"/></svg></div><h4>DB 정비·자료 전환</h4><em>02</em></div>
+        <p class="row do"><u>작업</u>새 DB 환경 구성 · 기존 업무자료 반영</p>
+        <p class="row ok"><u>확인</u>전표·재고·잔액의 전환 전후 대조</p></div>
+      <div class="ic tilt" data-r><div class="ic-h"><div class="ib"><svg><use href="#i-backup"/></svg></div><h4>백업·복구 체계</h4><em>03</em></div>
+        <p class="row do"><u>작업</u>백업 설정 · 복구 절차 정리</p>
+        <p class="row ok"><u>확인</u>백업 수행과 시험 복원 결과</p></div>
+      <div class="ic tilt" data-r><div class="ic-h"><div class="ib"><svg><use href="#i-pulse"/></svg></div><h4>운영관리 체계</h4><em>04</em></div>
+        <p class="row do"><u>작업</u>모니터링·접근 관리 설정 · 대응 절차 정리</p>
+        <p class="row ok"><u>확인</u>점검·알림 항목, 대응 담당·지원 범위</p></div>
+      <div class="ic tilt" data-r><div class="ic-h"><div class="ib"><svg><use href="#i-link"/></svg></div><h4>후속 기능 연계 기반</h4><em>05</em></div>
+        <p class="row do"><u>작업</u>기존 ERP와 신규 기능의 데이터 연계 방식 구현</p>
+        <p class="row ok"><u>확인</u>사전 합의한 대표 데이터의 연계 시험</p></div>
+      <div class="ic tilt" data-r><div class="ic-h"><div class="ib"><svg><use href="#i-verify"/></svg></div><h4>전환 검증·적용</h4><em>06</em></div>
+        <p class="row do"><u>작업</u>사전 시험 · 환경 전환 · 복귀 절차 준비</p>
+        <p class="row ok"><u>확인</u>전환 후 업무·자료 확인과 사용자 검수</p></div>
+    </div>
+    <div class="checks" data-r>
+      <b>완료 확인</b>
+      <span><svg><use href="#i-check"/></svg>주요 업무 정상 처리</span>
+      <span><svg><use href="#i-check"/></svg>데이터 대조</span>
+      <span><svg><use href="#i-check"/></svg>백업 복원</span>
+      <span><svg><use href="#i-check"/></svg>연계 시험</span>
+    </div>
+    <p class="note" data-r><svg><use href="#i-info"/></svg><span><b>상세 작업·연계 구현 범위와 완료 기준은 별도 견적서에 명시합니다.</b> 온라인 주문·유통기한 관리 등 개별 기능은 별도 개발 대상입니다.</span></p>
+  </div>
+  <div class="pg"><b>06</b></div>
+  <aside class="notes">
+    <p>이번 ERP 인프라 개선은 기존 임대형 서버에서 AWS 기반 운영 환경으로 전환하고, 노후 데이터베이스를 정비해 기존 ERP와 업무자료를 새 환경에서 사용할 수 있도록 하는 작업입니다.</p>
+    <p>여섯 가지 항목마다 완료되는 결과물과 확인 방법을 함께 정했습니다. 완료 여부는 서버 이전만이 아니라 주요 업무의 정상 처리, 전표·재고·잔액의 데이터 대조, 백업의 시험 복원, 사전에 합의한 대표 데이터의 연계 시험 결과로 확인합니다.</p>
+    <p>상세 작업 범위와 완료 기준, 후속 연계 기반의 구현 대상과 시험 범위는 별도 견적서에 명시합니다. 거래처 온라인 주문과 생산분별 유통기한·재고·출고 관리 등 개별 업무 기능은 이번 범위가 아닌 별도 개발 대상입니다.</p>
+  </aside>
+</section>
+
+<!-- ======================= 07 (7-1) ======================= -->
+<section class="slide">
+  <div class="band">
+    <div class="ghost px" style="--depth:-16">07</div>
+    <div class="label" data-r><svg><use href="#i-arrow"/></svg><span class="tag">7-1</span>우선 개선안 · 거래처 온라인 주문</div>
+    <h2 class="split">온라인 주문으로<br><b>주문 접수와 전표 처리의 반복 업무</b>를 줄입니다</h2>
+  </div>
+  <div class="body" style="gap:20px">
+    <p class="core" data-r>거래처는 편리하게 주문하고, <b>일미는 더 적은 반복 작업으로 주문을 처리합니다.</b></p>
+    <div class="lane now" data-r>
+      <span class="lt">지금</span>
+      <div class="node"><svg><use href="#i-mail"/></svg>이메일·팩스 주문 수신</div><div class="link"></div>
+      <div class="node"><svg><use href="#i-doc"/></svg>주문 내용 정리</div><div class="link"></div>
+      <div class="node"><svg><use href="#i-pc"/></svg>ERP에 다시 입력</div>
+    </div>
+    <div class="lane" data-r>
+      <span class="lt" style="color:var(--teal-d)">개선 후</span>
+      <div class="node"><div class="nb"><svg><use href="#i-order"/></svg></div><b>거래처<br>주문 입력</b><span class="pop"><small>주요 검토 기능</small>거래처별 주문 가능 상품·단가, 품목별 주문 마감·납품 가능일 안내</span></div><div class="link"></div>
+      <div class="node key"><span class="flag">담당자 검토</span><div class="nb"><svg><use href="#i-person"/></svg></div><b>담당자<br>확인·확정</b><span class="pop"><small>주요 검토 기능</small>단가·납품일·수량과 예외 주문을 담당자가 확인한 뒤 확정</span></div><div class="link"></div>
+      <div class="node"><div class="nb"><svg><use href="#i-doc"/></svg></div><b>ERP<br>전표 연계</b><span class="pop"><small>주요 검토 기능</small>확정 주문의 ERP 전표 연계, 기존 접수 채널과의 중복 처리 방지</span></div><div class="link"></div>
+      <div class="node"><div class="nb"><svg><use href="#i-box"/></svg></div><b>출고<br>준비</b><span class="pop"><small>주요 검토 기능</small>변경·취소·확정 주문을 함께 확인하여 마감 대조와 출고 자료 정리</span></div>
+    </div>
+    <p class="effl" data-r>기대 효과</p>
+    <div class="effs" style="grid-template-columns:repeat(4,1fr)" data-r>
+      <div class="eff tilt"><svg><use href="#i-check"/></svg><div><h4>주문 정리·재입력 시간 절감</h4><p>정해진 항목으로 접수된 주문을 전표로 연결</p></div></div>
+      <div class="eff tilt"><svg><use href="#i-check"/></svg><div><h4>누락·오기 감소</h4><p>주문 내역·처리 상태를 한곳에서 확인</p></div></div>
+      <div class="eff tilt"><svg><use href="#i-check"/></svg><div><h4>변경·마감 처리 부담 감소</h4><p>변경·취소·확정 주문을 함께 확인</p></div></div>
+      <div class="eff tilt"><svg><use href="#i-check"/></svg><div><h4>추가 물량 대응 여력 확보</h4><p>반복 입력 시간을 거래처 응대·출고 조율에 활용</p></div></div>
+    </div>
+    <p class="closing" data-r>주문 접수부터 출고 준비까지 이어지는 업무 흐름을 마련합니다.</p>
+    <p class="note consult" data-r><svg><use href="#i-info"/></svg><span><b>사전 컨설팅 및 견적 안내</b> · 정확한 견적 산정을 위해서는 현장 실사 및 요구사항 분석을 포함한 사전 컨설팅이 필요합니다. 사전 컨설팅을 통해 구축 범위와 상세 비용을 산정할 수 있으며, <b>해당 과정에서 별도의 컨설팅 비용이 발생할 수 있습니다.</b></span></p>
+  </div>
+  <div class="pg"><b>07</b></div>
+  <aside class="notes">
+    <p>인프라 개선 이후 추진할 수 있는 첫 번째 우선 개선안입니다. 이메일·팩스 대신 거래처가 상품·수량·납품일을 직접 입력하고, 일미 담당자가 확인·확정한 주문을 ERP 전표로 연결합니다. 거래처 입력이 검토 없이 곧바로 전표가 되는 구조가 아니라, 담당자 확인을 거치는 흐름입니다.</p>
+    <p>주요 검토 기능은 거래처별 주문 가능 상품과 단가 안내, 품목별 주문 마감과 납품 가능일 안내, 주문 접수·수정·취소와 처리 상태 확인, 확정 주문의 전표 연계, 예외 주문과 기존 접수 채널과의 중복 처리 방지입니다.</p>
+    <p>이를 통해 정리·재입력 시간을 줄이고, 그 시간을 예외 주문 확인과 거래처 응대, 출고 조율에 활용할 수 있습니다. 정확한 견적을 위해서는 현장 실사와 요구사항 분석을 포함한 사전 컨설팅이 필요하며, 이 과정에서 별도의 컨설팅 비용이 발생할 수 있습니다.</p>
+  </aside>
+</section>
+
+<!-- ======================= 08 (7-2) ======================= -->
+<section class="slide">
+  <div class="band">
+    <div class="ghost px" style="--depth:-16">08</div>
+    <div class="label" data-r><svg><use href="#i-arrow"/></svg><span class="tag">7-2</span>우선 개선안 · 생산분별 유통기한 관리</div>
+    <h2 class="split">생산분별 유통기한을<br><b>재고·출고와 연결</b>하여 관리합니다</h2>
+  </div>
+  <div class="body" style="gap:20px">
+    <p class="core" data-r>어느 생산분이 언제까지 판매·출고 가능한지, <b>어느 거래처에 얼마나 납품되었는지</b>를 함께 파악합니다.</p>
+    <div class="lane" data-r style="margin-top:14px">
+      <div class="node"><div class="nb"><svg><use href="#i-factory"/></svg></div><b>생산분별<br>기한·수량</b><span class="pop"><small>주요 검토 기능</small>생산분을 구분하는 번호와 유통기한·생산수량 관리</span></div><div class="link"></div>
+      <div class="node"><div class="nb"><svg><use href="#i-expiry"/></svg></div><b>재고·잔량</b><span class="pop"><small>주요 검토 기능</small>생산분별 잔량과 유통기한 임박 재고 조회</span></div><div class="link"></div>
+      <div class="node key"><span class="flag">출고 시 기록</span><div class="nb"><svg><use href="#i-box"/></svg></div><b>실제 출고<br>생산분·수량</b><span class="pop"><small>주요 검토 기능</small>기한이 먼저 도래하는 재고의 우선 출고 지원, 혼합·일부 수량 출고 기록</span></div><div class="link"></div>
+      <div class="node"><div class="nb"><svg><use href="#i-truck"/></svg></div><b>거래처별<br>출고</b><span class="pop"><small>주요 검토 기능</small>거래처별 잔여 유통기한 조건 확인, 생산분별 납품 거래처·수량 추적</span></div><div class="link"></div>
+      <div class="node"><div class="nb"><svg><use href="#i-ledger"/></svg></div><b>매출전표·<br>수불장 조회</b><span class="pop"><small>주요 검토 기능</small>매출전표·수불장에서 유통기한 확인, 반품·전표 수정 이력 반영</span></div>
+    </div>
+    <p class="strip" data-r><svg><use href="#i-info"/></svg><span><b>실제 출고한 생산분을 현장에서 확인·기록</b>하고, 그 기록을 재고·매출전표와 연결해야 거래처별 추적이 가능합니다.</span></p>
+    <p class="effl" data-r>기대 효과</p>
+    <div class="effs" style="grid-template-columns:repeat(3,1fr)" data-r>
+      <div class="eff tilt"><svg><use href="#i-check"/></svg><div><h4>적정 기한의 제품 납품 지원</h4><p>생산분별 기한과 거래처 잔여 기한 조건 확인</p></div></div>
+      <div class="eff tilt"><svg><use href="#i-check"/></svg><div><h4>임박 재고 파악과 폐기·반품 손실 감소 지원</h4><p>임박 생산분·잔량에 따라 판매·출고 계획 조정</p></div></div>
+      <div class="eff tilt"><svg><use href="#i-check"/></svg><div><h4>대상 거래처·수량 추적으로 신속한 대응</h4><p>기한·품질 문제 발생 시 안내·반품·회수 대상 파악</p></div></div>
+    </div>
+    <p class="closing" data-r>생산부터 재고·출고까지 유통기한 정보가 이어지는 관리 체계를 마련합니다.</p>
+    <p class="note consult" data-r><svg><use href="#i-info"/></svg><span><b>사전 컨설팅 및 견적 안내</b> · 정확한 견적 산정을 위해서는 현장 실사 및 요구사항 분석을 포함한 사전 컨설팅이 필요합니다. 사전 컨설팅을 통해 구축 범위와 상세 비용을 산정할 수 있으며, <b>해당 과정에서 별도의 컨설팅 비용이 발생할 수 있습니다.</b></span></p>
+  </div>
+  <div class="pg"><b>08</b></div>
+  <aside class="notes">
+    <p>두 번째 우선 개선안은 일미에서 요청한 생산전표의 유통기한 연계 조회를 출발점으로 합니다. 매출전표·수불장에서 기한을 보는 것에 그치지 않고, 생산분별 기한과 남은 재고, 실제 출고 내역을 연결하는 것이 핵심입니다.</p>
+    <p>주요 검토 기능은 생산분 구분 번호와 유통기한·생산수량 관리, 생산분별 잔량과 임박 재고 조회, 기한이 먼저 도래하는 재고의 우선 출고 지원과 거래처별 잔여 유통기한 조건 확인, 실제 출고한 생산분·수량과 매출전표 연결, 그리고 여러 생산분의 혼합 출고·일부 수량 출고·반품·전표 수정의 반영입니다.</p>
+    <p>계산상의 추정만으로는 실제 출고를 추적할 수 없습니다. 실제 출고한 생산분을 현장에서 어떻게 확인·기록할지 생산·창고·출고 담당자와 함께 정하고, 그 기록이 재고와 매출전표에 연결되도록 설계합니다. 이 개선안도 사전 컨설팅이 필요하며, 별도의 컨설팅 비용이 발생할 수 있습니다.</p>
+  </aside>
+</section>
+
+<!-- ======================= 09 (8) ======================= -->
+<section class="slide">
+  <div class="band">
+    <div class="ghost px" style="--depth:-16">09</div>
+    <div class="label" data-r><svg><use href="#i-arrow"/></svg>비용 구분과 투자 결정 방식</div>
+    <h2 class="split">후속 투자는 업무별로<br><b>범위와 비용을 확인한 뒤 결정</b>합니다</h2>
+  </div>
+  <div class="body">
+    <p class="core" data-r>각 단계의 결과를 확인하고, <b>일미의 예산과 우선순위에 따라</b> 다음 투자를 결정합니다.</p>
+    <div class="costs">
+      <div class="cost tilt" data-r data-seg="a">
+        <span class="no">COST ①</span>
+        <h3><svg><use href="#i-cloud"/></svg>ERP 인프라 개선비</h3>
+        <p>이번 제안의 첫 단계. 운영 환경 전환과 운영 체계 설정·시험까지 포함</p>
+        <div class="how">범위·완료 기준과 함께 별도 견적서로 확인</div>
+      </div>
+      <div class="cost mid tilt" data-r data-seg="b">
+        <span class="no">COST ②</span>
+        <h3><svg><use href="#i-wrench"/></svg>월 사용료</h3>
+        <span class="sub">운영·유지관리·기술지원 포함 항목</span>
+        <div class="incl">
+          <span><svg><use href="#i-check"/></svg>ERP 사용</span>
+          <span><svg><use href="#i-check"/></svg>서버·DB 운영</span>
+          <span><svg><use href="#i-check"/></svg>백업·복구 지원</span>
+          <span><svg><use href="#i-check"/></svg>모니터링·보안 관리</span>
+          <span><svg><use href="#i-check"/></svg>장애 대응</span>
+          <span><svg><use href="#i-check"/></svg>프로그램 유지관리·사용 지원</span>
+        </div>
+      </div>
+      <div class="cost tilt" data-r data-seg="fut">
+        <span class="no">COST ③</span>
+        <h3><svg><use href="#i-process"/></svg>후속 개발비</h3>
+        <p>온라인 주문·유통기한 관리 등 새 업무 기능 개발</p>
+        <div class="how">업무별 범위·비용·일정을 제시하고 별도 승인 후 개발</div>
+      </div>
+    </div>
+    <div class="time" id="time" data-r>
+      <div class="fut" style="left:560px">후속 개발 <i>업무별 승인</i></div>
+      <div class="fut" style="left:900px">후속 개발 <i>업무별 승인</i></div>
+      <div class="seg a"><b>ERP 인프라 개선 단계</b>백업·모니터링 등 운영 체계를 설정·시험</div>
+      <div class="seg b"><b>전환 이후 · 월 사용료</b>포함된 범위에 따라 지속적으로 운영·관리합니다 →</div>
+    </div>
+    <p class="note" data-r><svg><use href="#i-info"/></svg><span>월 사용료의 포함 범위·지원 시간·백업 및 복구 조건·변동 조건은 견적서에서 확인합니다. <b>신규 기능 개발은 월 사용료와 별도입니다.</b></span></p>
+  </div>
+  <div class="pg"><b>09</b></div>
+  <aside class="notes">
+    <p>비용은 세 가지로 구분합니다. ERP 인프라 개선비는 별도 견적서에서 포함·제외 범위, 일정, 완료 기준을 확인한 뒤 진행합니다. 월 사용료는 ERP 사용과 서버·DB 운영, 백업·복구 지원, 모니터링·보안 관리, 장애 대응, 프로그램 유지관리·사용 지원을 계약 범위에 따라 포함합니다. 운영·유지관리 비용이 따로 더해지는 구조가 아닙니다.</p>
+    <p>인프라 개선 단계에서는 백업·모니터링 등을 설정하고 시험하며, 전환 이후에는 월 사용료에 포함된 범위에서 지속적으로 운영·관리합니다. 새 업무 기능은 업무별 범위·비용·일정을 제시하고 별도 승인 후 개발합니다.</p>
+    <p>추가 요청은 비용·일정 영향을 확인한 후 반영하고, 기존 업무·자료와 결과를 대조한 뒤 적용을 넓힙니다. 후속 개발을 보류할 경우의 운영·유지관리 조건도 사전에 협의합니다. 월 사용료의 지원 시간, 백업 주기·보관 기간, 복구 조건, 현재 대비 증감과 변동 조건은 견적서에서 확인하실 수 있습니다.</p>
+  </aside>
+</section>
+
+<!-- ======================= 10 (9-1) ======================= -->
+<section class="slide">
+  <div class="band">
+    <div class="ghost px" style="--depth:-16">10</div>
+    <div class="label" data-r><svg><use href="#i-arrow"/></svg><span class="tag">9-1</span>업무 정보의 연결</div>
+    <h2 class="split">주문부터 생산·출고·정산까지,<br><b>업무의 정보를 연결</b>합니다</h2>
+  </div>
+  <div class="body">
+    <p class="core" data-r>일미에 맞춰진 기존 업무를 바탕으로, <b>각 업무의 정보가 다음 업무에 활용</b>되도록 개선합니다.</p>
+    <div class="net" id="net" data-r>
+      <svg viewBox="0 0 1728 340">
+        <!-- connection arcs -->
+        <path class="arc" data-k="3" d="M1555 110 C1555 -10, 173 -10, 173 110"/>
+        <path class="arc" data-k="1" d="M198 110 Q346 40 494 110"/>
+        <path class="arc" data-k="2" d="M544 110 Q692 40 840 110 M888 110 Q1037 40 1186 110"/>
+        <g class="badge"><circle cx="346" cy="75" r="20"/><text x="346" y="83">1</text></g>
+        <g class="badge"><circle cx="692" cy="75" r="20"/><text x="692" y="83">2</text></g>
+        <g class="badge"><circle cx="1037" cy="75" r="20"/><text x="1037" y="83">2</text></g>
+        <g class="badge"><circle cx="864" cy="22" r="20"/><text x="864" y="30">3</text></g>
+        <!-- nodes -->
+        <g>
+          <rect class="nodebox" x="43" y="110" width="260" height="128" rx="20"/>
+          <use href="#i-order" x="149" y="124" width="48" height="48" style="color:var(--teal-dd)"/>
+          <text class="nodetxt" x="173" y="212">주문·재고</text>
+          <rect class="nodebox" x="389" y="110" width="260" height="128" rx="20"/>
+          <use href="#i-factory" x="495" y="124" width="48" height="48" style="color:var(--teal-dd)"/>
+          <text class="nodetxt" x="519" y="212">생산·매입 계획</text>
+          <rect class="nodebox" x="734" y="110" width="260" height="128" rx="20"/>
+          <use href="#i-warehouse" x="840" y="124" width="48" height="48" style="color:var(--teal-dd)"/>
+          <text class="nodetxt" x="864" y="212">피킹·출고</text>
+          <rect class="nodebox" x="1080" y="110" width="260" height="128" rx="20"/>
+          <use href="#i-truck" x="1186" y="124" width="48" height="48" style="color:var(--teal-dd)"/>
+          <text class="nodetxt" x="1210" y="212">배송</text>
+          <rect class="nodebox" x="1425" y="110" width="260" height="128" rx="20"/>
+          <use href="#i-return" x="1531" y="124" width="48" height="48" style="color:var(--teal-dd)"/>
+          <text class="nodetxt" x="1555" y="212">반품·정산</text>
+        </g>
+        <path class="seq" d="M311 174h70M657 174h70M1002 174h70M1348 174h70"/>
+        <!-- shared data bus -->
+        <path class="tick" d="M173 238v40M519 238v40M864 238v40M1210 238v40M1555 238v40"/>
+        <rect class="bus" x="43" y="278" width="1642" height="50" rx="25"/>
+        <text class="bustxt" x="864" y="311">같은 정보를 바탕으로 처리 · 일미 ERP 데이터</text>
+      </svg>
+    </div>
+    <div class="cards3" data-r>
+      <div class="cc" data-hl="1"><h4><em>1</em>주문·재고를 활용한 생산·매입 계획</h4><p>확정 주문·사용 가능한 재고·소요기간을 반영해 부족·과잉 생산과 긴급 매입을 줄이는 계획 수립</p></div>
+      <div class="cc" data-hl="2"><h4><em>2</em>생산분·유통기한과 출고·납품의 연결</h4><p>거래처 조건에 맞는 제품 출고와 생산분별 납품 이력 추적</p></div>
+      <div class="cc" data-hl="3"><h4><em>3</em>반품 결과와 재고·매출·정산의 연결</h4><p>반품 결과를 재고·매출·장려금 정산에 연결해 누락과 자료 대조 부담 감소</p></div>
+    </div>
+    <div class="bottomline" data-r style="padding:16px 28px">
+      <strong style="font-size:29px">부서마다 자료를 다시 정리하고 전달하는 부담을 줄이고, 같은 정보를 바탕으로 업무를 처리합니다.</strong>
+      <span style="font-size:22px">위 흐름은 정보의 연결 관계이며, 개발 순서나 일정이 아닙니다. 개별 업무의 개발·연계는 일미의 우선순위에 따라 범위와 비용을 협의하여 단계적으로 추진합니다.</span>
+    </div>
+  </div>
+  <div class="pg"><b>10</b></div>
+  <aside class="notes">
+    <p>개별 기능이 서로 연결될 때 얻을 수 있는 운영 가치를 보여드리는 장입니다. 화면의 흐름은 정보가 어떻게 이어지는지를 나타낸 것이고, 개발 순서나 일정을 뜻하지 않습니다.</p>
+    <p>첫째, 확정 주문과 사용 가능한 재고, 생산·조달 소요기간을 함께 보면 필요한 생산량과 매입량을 판단할 수 있습니다. 지역·거래처·품목별 판매 추이와 반품 내역도 계획에 활용할 수 있습니다. 둘째, 생산분별 유통기한과 잔량을 피킹·출고에 연결하면 거래처 조건에 맞는 제품을 준비하고 납품 이력을 추적할 수 있습니다. 셋째, 반품을 원래 출고 내역과 연결하고 사유·수량·상태를 기록하면 재고·매출·장려금 정산에 반영할 수 있습니다.</p>
+    <p>결과적으로 부서마다 자료를 다시 정리하고 전달하는 부담을 줄이고, 같은 정보를 바탕으로 업무를 처리하게 됩니다. 범위와 순서는 일미의 우선순위에 따라 협의합니다.</p>
+  </aside>
+</section>
+
+<!-- ======================= 11 (9-2) ======================= -->
+<section class="slide">
+  <div class="band">
+    <div class="ghost px" style="--depth:-16">11</div>
+    <div class="label" data-r><svg><use href="#i-arrow"/></svg><span class="tag">9-2</span>현장 활용과 확장 방향</div>
+    <h2 class="split">현장과 외부 시스템을 연결하고,<br><b>데이터를 운영 판단에 활용</b>합니다</h2>
+  </div>
+  <div class="body">
+    <p class="core" data-r>현장에서 처리한 결과를 공유하고, <b>쌓이는 정보를 다음 생산·판매·배송 판단에 활용</b>합니다.</p>
+    <div class="ext">
+      <div class="zone" data-r>
+        <div class="phead t"><svg><use href="#i-exchange"/></svg>① 현장과 외부 시스템 연결</div>
+        <div class="zitems">
+          <div class="zi tilt"><div class="zb"><svg><use href="#i-warehouse"/></svg></div><div><h4>창고·배송 현장의 결과 공유</h4><p>피킹 결과와 납품·미납 기록을 공유해 재전달·재입력 부담 감소</p></div></div>
+          <div class="zi tilt"><div class="zb"><svg><use href="#i-exchange"/></svg></div><div><h4>EDI·물류사 자료 교환</h4><p>중복 입력을 줄이고 업무자료의 일관성 향상</p></div></div>
+        </div>
+      </div>
+      <div class="hub" data-r>
+        <svg viewBox="0 0 330 420">
+          <g class="orbit">
+            <circle cx="165" cy="210" r="150" fill="none" stroke="var(--teal-m)" stroke-width="2.5" stroke-dasharray="6 10"/>
+            <circle cx="315" cy="210" r="9" fill="var(--teal-d)"/>
+            <circle cx="15" cy="210" r="9" fill="var(--navy-2)"/>
+            <circle cx="165" cy="60" r="7" fill="var(--teal)"/>
+            <circle cx="165" cy="360" r="7" fill="var(--teal)"/>
+          </g>
+          <circle cx="165" cy="210" r="112" fill="var(--teal-ll)"/>
+          <circle cx="165" cy="210" r="88" fill="var(--teal-l)" stroke="var(--teal)" stroke-width="2.5"/>
+          <use href="#i-db" x="137" y="152" width="56" height="56" style="color:var(--teal-dd)"/>
+          <text x="165" y="238" text-anchor="middle" font-size="24" font-weight="800" fill="var(--navy)">연결된</text>
+          <text x="165" y="268" text-anchor="middle" font-size="24" font-weight="800" fill="var(--navy)">업무 데이터</text>
+        </svg>
+      </div>
+      <div class="zone fut2" data-r>
+        <div class="phead n"><svg><use href="#i-forecast"/></svg>② 데이터 기반 계획·품질 관리<span class="cand">향후 확장 후보</span></div>
+        <div class="zitems">
+          <div class="zi tilt"><div class="zb"><svg><use href="#i-forecast"/></svg></div><div><h4>AI 수요예측·생산 및 발주 제안</h4><p>축적된 주문·판매·재고 데이터 활용</p></div></div>
+          <div class="zi tilt"><div class="zb"><svg><use href="#i-route"/></svg></div><div><h4>배송 경로 최적화</h4><p>납품 장소·시간·물량 조건 활용</p></div></div>
+          <div class="zi tilt"><div class="zb"><svg><use href="#i-temp"/></svg></div><div><h4>배송 온도 이력과 출고 정보 연결</h4><p>유통 품질 관리 지원</p></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="bottomline" data-r style="padding:16px 28px">
+      <strong style="font-size:29px">필요한 정보를 현장에서 활용하고, 연결된 데이터를 더 나은 운영 판단으로 이어갑니다.</strong>
+      <span style="font-size:22px">새 기능은 브라우저로 활용하는 방향으로 개발합니다. 확장 기능은 이번 ERP 인프라 개선비에 포함되지 않으며, 데이터·현장 여건을 바탕으로 별도 협의해 필요한 기능부터 단계적으로 추진합니다.</span>
+    </div>
+  </div>
+  <div class="pg"><b>11</b></div>
+  <aside class="notes">
+    <p>현장 활용과 향후 확장 가능성을 두 영역으로 정리했습니다. 첫째는 현장과 외부 시스템 연결입니다. 창고에서는 피킹할 품목·수량·생산분을 확인하고 결과를 기록하며, 배송 현장에서는 납품 완료·미납·반품 결과를 입력할 수 있도록 확장합니다. EDI·물류사와의 자료 교환을 연계하면 같은 내용을 여러 시스템에 입력하는 부담을 줄일 수 있습니다.</p>
+    <p>둘째는 데이터 기반의 계획·품질 관리입니다. 주문·판매·재고 데이터가 쌓이면 AI 수요예측과 생산·발주 제안, 납품 장소·시간·물량을 활용한 배송 경로 최적화, 배송 온도 이력과 출고 정보를 연결한 품질 관리를 검토할 수 있습니다. 이들은 향후 확장 후보이며, 이번 인프라 개선에 포함된 확정 기능이 아닙니다.</p>
+    <p>새 기능은 브라우저로 사용하는 방식으로 개발해 PC별 설치·업데이트 부담을 줄이는 방향입니다. 확장 범위와 순서는 일미의 우선순위에 따라 정합니다.</p>
+  </aside>
+</section>
+
+<!-- ======================= 12 (10) ======================= -->
+<section class="slide">
+  <div class="side dark">
+    <div class="label" data-r><svg><use href="#i-arrow"/></svg>추진 방향 및 검토 요청</div>
+    <h2 class="split">현재 업무를 지키면서,<br><b>일미의 다음 변화를 준비</b>하겠습니다.</h2>
+    <svg class="bigarrow px" style="--depth:18" viewBox="0 0 30 20"><use href="#i-arrow"/></svg>
+  </div>
+  <div class="main" style="padding-top:80px">
+    <p class="core" data-r style="font-size:32px">일미에 맞춰진 업무와 데이터를 이어가면서, <b>현장에서 필요한 개선을 하나씩 실현</b>해 나가고자 합니다.</p>
+    <div class="prin">
+      <div class="pc" data-r><div class="num px" style="--depth:10">1</div><h4>현재 업무와 데이터의<br>연속성 확보</h4><p>기존 업무·자료 확인과 전환 전후 검증</p></div>
+      <div class="pc" data-r><div class="num px" style="--depth:14">2</div><h4>현장에서 필요한<br>업무부터 개선</h4><p>온라인 주문·유통기한 관리 등 실제 요청에 따른 우선순위 설정</p></div>
+      <div class="pc" data-r><div class="num px" style="--depth:18">3</div><h4>업무 단위로<br>범위와 투자 결정</h4><p>단계별 범위·비용·일정 확인 후 일미의 여건에 맞춰 추진</p></div>
+    </div>
+    <div class="ask" data-r><svg><use href="#i-review"/></svg><p>먼저 ERP 인프라 개선의 작업 범위와 완료 기준, 일정 및 월 사용료를 첨부 견적서와 함께 검토해 주시기 바랍니다.</p></div>
+    <p class="note consult" data-r style="margin-top:22px"><svg><use href="#i-info"/></svg><span><b>사전 컨설팅 및 견적 안내</b> · 후속 기능의 정확한 견적 산정을 위해서는 현장 실사 및 요구사항 분석을 포함한 사전 컨설팅이 필요합니다. 사전 컨설팅을 통해 개발 범위와 상세 비용을 산정할 수 있으며, <b>해당 과정에서 별도의 컨설팅 비용이 발생할 수 있습니다.</b></span></p>
+    <p class="final split">익숙한 업무의 연속성을 지키면서, 필요한 변화를 계획적으로 추진할 수 있도록 함께 준비하겠습니다.</p>
+  </div>
+  <div class="pg" style="color:rgba(255,255,255,.9)"><b style="color:#fff">12</b></div>
+  <aside class="notes">
+    <p>현재 ERP에는 일미의 생산·출고·배차·정산을 뒷받침해 온 운영 자산이 담겨 있습니다. 이번 제안은 이 자산을 활용하면서 운영 기반을 정비하고, 온라인 주문과 유통기한 관리 등 필요한 업무 개선을 단계적으로 추진하는 방향입니다.</p>
+    <p>세 가지 원칙으로 진행하겠습니다. 기존 업무와 자료를 확인하고 전환 전후 검증을 거쳐 적용합니다. 실제 요청을 바탕으로 우선순위와 적용 범위를 정합니다. 각 단계의 작업 범위·비용·일정을 확인하고 일미의 여건에 맞춰 다음 단계를 추진합니다.</p>
+    <p>먼저 ERP 인프라 개선의 작업 범위와 완료 기준, 일정 및 월 사용료를 첨부 견적서와 함께 검토해 주시기 바랍니다. 후속 기능은 현장 실사와 요구사항 분석을 포함한 사전 컨설팅을 거쳐 범위와 비용을 산정하며, 이 과정에서 별도의 컨설팅 비용이 발생할 수 있습니다.</p>
+  </aside>
+</section>
+
+</div><!-- /stage -->
+
+<nav class="rail" id="rail" aria-label="슬라이드 이동"></nav>
+<div class="bar">
+  <span class="cur" id="cnt">01 <span>/ 12</span></span><span class="ttl" id="ttl"></span>
+  <span class="hint">마우스를 대면 자세한 내용이 나타납니다 · ← → 이동 · N 노트 · O 전체 보기</span>
+  <button id="obtn" aria-label="전체 보기" title="전체 보기 (O)">☷</button>
+  <button id="nbtn" aria-label="발표자 노트" title="발표자 노트 (N)">N</button>
+  <button id="prev" aria-label="이전 슬라이드"><svg width="16" height="16" viewBox="0 0 48 48" style="transform:scaleX(-1)"><use href="#i-chev"/></svg></button>
+  <button id="next" aria-label="다음 슬라이드"><svg width="16" height="16" viewBox="0 0 48 48"><use href="#i-chev"/></svg></button>
+</div>
+<div id="notesPanel" aria-live="polite"></div>
+<dialog id="overview" aria-label="전체 슬라이드"><h5>전체 슬라이드</h5><div class="ovgrid" id="ovgrid"></div></dialog>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const pad = n => String(n).padStart(2, '0');
+  let cur = 0, scale = 1;
+
+  // 단어 단위 분리: 단어를 inline-block으로 묶어 중간에서 끊기지 않게 하고, 등장 애니메이션에 사용
+  document.querySelectorAll('.split').forEach(el => {
+    const walk = node => {
+      [...node.childNodes].forEach(n => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(part => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+            const s = document.createElement('span');
+            s.className = 'w'; s.textContent = part;
+            frag.appendChild(s);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
+      });
+    };
+    walk(el);
+  });
+
+  // 슬라이드별 등장 순서(지연) 지정
+  slides.forEach(s => s.querySelectorAll('[data-r], .split').forEach((el, k) => el.style.setProperty('--d', (0.12 + k * 0.08).toFixed(2) + 's')));
+
+  function fit() {
+    scale = Math.min((innerWidth - 150) / 1920, (innerHeight - 92) / 1080);
+    stage.style.transform = `translate(-50%,-50%) scale(${scale})`;
+  }
+  addEventListener('resize', fit); fit();
+
+  const notesPanel = document.getElementById('notesPanel');
+  function renderNotes() {
+    const n = slides[cur].querySelector('.notes');
+    notesPanel.innerHTML = `<h5>발표자 노트 · ${pad(cur + 1)}</h5>` + (n ? n.innerHTML : '');
+  }
+
+  const titles = ['제안 요약','현장의 개선 요청','운영 자산과 기술 기반','범용 ERP 전환 검토','전환 방안 비교','ERP 인프라 개선 범위',
+    '7-1 온라인 주문','7-2 생산분별 유통기한 관리','비용 구분과 투자 결정','9-1 업무 정보의 연결','9-2 현장·데이터 활용','추진 방향 및 검토 요청'];
+  const rail = document.getElementById('rail'), ovgrid = document.getElementById('ovgrid'), overview = document.getElementById('overview');
+  slides.forEach((_, i) => {
+    const b = document.createElement('button'); b.textContent = pad(i + 1); b.title = titles[i]; b.onclick = () => go(i); rail.appendChild(b);
+    const o = document.createElement('button'); o.innerHTML = `<b>${pad(i + 1)}</b>${titles[i]}`; o.onclick = () => { overview.close(); go(i); }; ovgrid.appendChild(o);
+  });
+
+  function go(n, instant) {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    if (n === cur && !instant) return;
+    slides[cur].classList.remove('active', 'play');
+    cur = n;
+    const s = slides[cur];
+    s.classList.add('active'); void s.offsetWidth; s.classList.add('play');
+    document.getElementById('cnt').innerHTML = `${pad(cur + 1)} <span>/ ${pad(slides.length)}</span>`;
+    document.getElementById('ttl').textContent = titles[cur];
+    document.getElementById('prog').style.width = ((cur + 1) / slides.length * 100) + '%';
+    [rail, ovgrid].forEach(g => [...g.children].forEach((b, i) => b.setAttribute('aria-current', i === cur)));
+    history.replaceState(null, '', '#' + (cur + 1));
+    renderNotes();
+  }
+
+  addEventListener('keydown', e => {
+    if (overview.open) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'n' || e.key === 'N') notesPanel.classList.toggle('open');
+    else if (e.key === 'o' || e.key === 'O') overview.showModal();
+    else if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  document.getElementById('next').onclick = () => go(cur + 1);
+  document.getElementById('prev').onclick = () => go(cur - 1);
+  document.getElementById('nbtn').onclick = () => notesPanel.classList.toggle('open');
+  document.getElementById('obtn').onclick = () => overview.showModal();
+  overview.addEventListener('click', e => { if (e.target === overview) overview.close(); });
+  let tx = null;
+  addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
+  addEventListener('touchend', e => { if (tx === null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) go(cur + (d < 0 ? 1 : -1)); tx = null; });
+
+  // 5장: 비교 항목(행)에 마우스를 대면 같은 행 강조
+  const cells = [...document.querySelectorAll('.cmp > div')];
+  cells.forEach((c, i) => {
+    const row = Math.floor(i / 4);
+    if (row === 0) return;
+    c.addEventListener('mouseenter', () => cells.forEach((x, j) => x.classList.toggle('rowhl', Math.floor(j / 4) === row)));
+    c.addEventListener('mouseleave', () => cells.forEach(x => x.classList.remove('rowhl')));
+  });
+
+  // 9장: 비용 카드에 마우스를 대면 하단 막대의 해당 구간 강조
+  const time = document.getElementById('time');
+  document.querySelectorAll('.cost[data-seg]').forEach(c => {
+    const targets = c.dataset.seg === 'fut' ? time.querySelectorAll('.fut') : time.querySelectorAll('.seg.' + c.dataset.seg);
+    c.addEventListener('mouseenter', () => { time.classList.add('focus'); targets.forEach(t => t.classList.add('on')); });
+    c.addEventListener('mouseleave', () => { time.classList.remove('focus'); targets.forEach(t => t.classList.remove('on')); });
+  });
+
+  // 9-1: 카드에 마우스를 대면 해당 연결선 강조
+  const net = document.getElementById('net');
+  document.querySelectorAll('.cc[data-hl]').forEach(c => {
+    c.addEventListener('mouseenter', () => { net.classList.add('dim'); net.querySelectorAll(`.arc[data-k="${c.dataset.hl}"]`).forEach(a => a.classList.add('on')); });
+    c.addEventListener('mouseleave', () => { net.classList.remove('dim'); net.querySelectorAll('.arc').forEach(a => a.classList.remove('on')); });
+  });
+
+  const start = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  cur = start; go(start, true);
+})();
+</script>
+</body>
+</html>
