@@ -69,16 +69,22 @@ b,strong{font-weight:700}
 .side .core{margin-top:40px;font-size:31px}
 .main{position:absolute;left:560px;right:0;top:0;bottom:0;padding:84px 80px 74px}
 
-/* ---------- 01 cover ---------- */
-.cover{background:var(--teal-dd);color:#fff}
-.vlines{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);pointer-events:none}
-.vlines i{border-right:1.5px solid rgba(255,255,255,.16)}
-.cv-top{position:absolute;left:0;top:40px;display:grid;grid-template-columns:repeat(5,320px)}
-.cv-top span{padding:0 30px;font-size:22px;line-height:1.45;font-weight:500}
-.cv-arrow{position:absolute;right:104px;top:96px;width:110px;color:rgba(255,255,255,.8)}
-.cv-main{position:absolute;left:96px;top:380px;width:1420px}
-.cv-main h1{font-size:104px;line-height:1.14;font-weight:800;letter-spacing:-.04em}
-.cv-core{margin-top:30px;font-size:38px;font-weight:600;color:var(--teal-m);letter-spacing:-.02em}
+/* ---------- 01 cover (PPT 스타일) ---------- */
+.cover{background:#fff;color:#1F2D73}
+.cv-brand{position:absolute;left:76px;top:62px;display:flex;align-items:center;gap:12px;font-size:21px;font-weight:300;color:#1F2D73}
+.cv-brand i{display:block;width:12px;height:30px;background:#1F2D73;border-radius:2px;transform:skewX(-18deg)}
+.cv-bars{position:absolute;top:0;bottom:0;right:0;width:200px;pointer-events:none}
+.cv-bars i{position:absolute;top:0;bottom:0;background:#1F2D73}
+.cv-bars i:nth-child(1){right:0;width:54px}
+.cv-bars i:nth-child(2){right:97px;width:19px}
+.cv-bars i:nth-child(3){right:158px;width:12px}
+.cv-main{position:absolute;left:76px;top:149px;width:1600px}
+.cv-main h1{font-size:117px;line-height:1.22;font-weight:700;letter-spacing:-.03em;color:#1F2D73}
+.cv-core{margin-top:34px;font-size:37px;font-weight:500;color:#595959;letter-spacing:-.02em}
+.cv-meta{margin:0;position:absolute;left:76px;top:932px;display:grid;grid-template-columns:624px 416px 400px}
+.cv-meta dt{font-size:21px;font-weight:700;color:#000}
+.cv-meta dd{margin:12px 0 0;font-size:24px;font-weight:300;color:#595959}
+.cover .pg{display:none}
 .cv-pills{margin-top:28px;display:flex;gap:16px}
 .cv-pills span{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.9);border:0;color:var(--teal-dd);
   border-radius:999px;padding:10px 26px 10px 16px;font-size:28px;font-weight:600}
@@ -93,7 +99,6 @@ b,strong{font-weight:700}
 @keyframes nudge{0%,100%{transform:translateX(-4px);opacity:.6}50%{transform:translateX(5px);opacity:1}}
 .cv-note{position:absolute;left:96px;bottom:84px;width:1420px;background:rgba(255,255,255,.72);color:var(--navy);border-radius:14px;
   padding:16px 26px;font-size:24px;line-height:1.5;border-left:8px solid var(--teal-dd)}
-.cover .pg{color:rgba(255,255,255,.9)} .cover .pg b{color:#fff} .cover .pg i{background:#fff}
 
 /* ---------- 02 requests ---------- */
 .req{display:grid;grid-template-columns:1fr 1fr;gap:40px;min-height:720px}
@@ -646,20 +651,17 @@ b,strong{font-weight:700}
 
 <!-- ======================= 01 ======================= -->
 <section class="slide cover">
-  <div class="vlines"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="cv-top" data-r>
-    <span>InnoDix Inc.</span>
-    <span>일미농수산<br>(주)일미</span>
-    <span>ERP 운영 안정화</span>
-    <span>단계적 업무 개선</span>
-    <span>검토용 제안</span>
-  </div>
-  <svg class="cv-arrow px" style="--depth:-14" viewBox="0 0 30 20" height="70"><use href="#i-arrow"/></svg>
-
+  <div class="cv-brand" data-r><i></i>InnoDix Inc.</div>
+  <div class="cv-bars"><i></i><i></i><i></i></div>
   <div class="cv-main">
     <h1 class="split">일미 ERP 운영 안정화<br>및 단계적 업무 개선</h1>
     <p class="cv-core" data-r>현재 업무와 데이터를 유지하며, 필요한 개선부터 순차적으로 추진합니다.</p>
   </div>
+  <dl class="cv-meta" data-r>
+    <div><dt>제안사</dt><dd>InnoDix Inc.</dd></div>
+    <div><dt>제안 대상</dt><dd>일미농수산 (주)일미</dd></div>
+    <div><dt>구분</dt><dd>검토용 제안</dd></div>
+  </dl>
   <div class="pg"><b>01</b></div>
   <aside class="notes">
     <p>이번 제안은 전체 기능을 한꺼번에 재개발하는 계약을 전제로 하지 않습니다. 일미가 오랫동안 사용해 온 bbox6 기반 맞춤형 ERP의 업무와 자료를 유지하면서, 먼저 운영 기반을 정비하고 현장에서 필요한 업무부터 순차적으로 개선하는 방향입니다.</p>
